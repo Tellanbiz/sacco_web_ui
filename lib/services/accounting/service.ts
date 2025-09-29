@@ -10,6 +10,15 @@ export async function getMemberAccounts(): Promise<Account[]> {
     return res.data as Account[];
 }
 
+export async function getMemberAccountsById(id: number): Promise<Account[]> {
+    const res = await clientV1.get(`/members/accounts/${id}`, {
+        headers: {
+            Authorization: `Bearer ${getToken()}`,
+        },
+    });
+    return res.data as Account[];
+}
+
 export async function getAccountTypes(): Promise<AccountType[]> {
     const res = await clientV1.get(`/members/account-types`, {
         headers: {

@@ -289,35 +289,14 @@ export default function LoanTypesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <TopNavigation
-        title="Loan Types"
-        breadcrumbs={breadcrumbs}
-        actions={addLoanTypeButton}
-      />
+      <TopNavigation breadcrumbs={breadcrumbs} actions={addLoanTypeButton} />
 
       <div className="max-w-7xl mx-auto p-6 pt-20">
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">
-                Loan Types
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Manage different types of loans offered by your SACCO
-              </p>
-            </div>
-            <Badge variant="secondary" className="text-xs">
-              {loanTypes.length} {loanTypes.length === 1 ? "Type" : "Types"}
-            </Badge>
-          </div>
-
-          <DataTable
-            data={loanTypes}
-            columns={columns}
-            searchFields={["name", "description"]}
-            placeholder="Search loan types..."
-          />
-        </div>
+        <DataTable
+          data={loanTypes}
+          columns={columns}
+          searchFields={["name", "description"]}
+        />
       </div>
     </div>
   );

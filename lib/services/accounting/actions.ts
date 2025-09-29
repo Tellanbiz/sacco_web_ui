@@ -1,6 +1,6 @@
 "use server"
 
-import { getMemberAccounts, getAccountTypes } from "./service";
+import { getMemberAccounts, getAccountTypes, getMemberAccountsById } from "./service";
 import { Account, AccountType } from "./data";
 
 export async function getMemberAccountsAction(): Promise<Account[]> {
@@ -9,4 +9,8 @@ export async function getMemberAccountsAction(): Promise<Account[]> {
 
 export async function getAccountTypesAction(): Promise<AccountType[]> {
     return await getAccountTypes();
+}
+
+export async function getMemberAccountsByIdAction(id: number): Promise<Account[]> {
+    return await getMemberAccountsById(id);
 }

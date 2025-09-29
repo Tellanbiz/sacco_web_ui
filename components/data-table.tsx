@@ -1,38 +1,51 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Filter } from "lucide-react"
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search, Filter } from "lucide-react";
 
 export interface Column<T> {
-  key: keyof T | string
-  header: string
-  render?: (item: T) => React.ReactNode
-  className?: string
-  width?: string
+  key: keyof T | string;
+  header: string;
+  render?: (item: T) => React.ReactNode;
+  className?: string;
+  width?: string;
 }
 
 export interface FilterOption {
-  key: string
-  label: string
-  options: { value: string; label: string }[]
-  placeholder?: string
+  key: string;
+  label: string;
+  options: { value: string; label: string }[];
+  placeholder?: string;
 }
 
 interface DataTableProps<T> {
-  data: T[]
-  columns: Column<T>[]
-  searchFields: (keyof T)[]
-  searchPlaceholder?: string
-  filters?: FilterOption[]
-  emptyMessage?: string
-  className?: string
-  onRowClick?: (item: T) => void
+  data: T[];
+  columns: Column<T>[];
+  searchFields: (keyof T)[];
+  searchPlaceholder?: string;
+  filters?: FilterOption[];
+  emptyMessage?: string;
+  className?: string;
+  onRowClick?: (item: T) => void;
 }
 
 export function DataTable<T extends Record<string, any>>({
@@ -45,45 +58,51 @@ export function DataTable<T extends Record<string, any>>({
   className = "",
   onRowClick,
 }: DataTableProps<T>) {
-  const [searchTerm, setSearchTerm] = useState("")
+  const [searchTerm, setSearchTerm] = useState("");
   const [filterValues, setFilterValues] = useState<Record<string, string>>(
-    filters.reduce((acc, filter) => ({ ...acc, [filter.key]: "all" }), {}),
-  )
+    filters.reduce((acc, filter) => ({ ...acc, [filter.key]: "all" }), {})
+  );
 
   const filteredData = data.filter((item) => {
     // Search filter
     const matchesSearch = searchFields.some((field) => {
-      const value = item[field]
-      return value && value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    })
+      const value = item[field];
+      return (
+        value &&
+        value.toString().toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    });
 
     // Custom filters
     const matchesFilters = filters.every((filter) => {
-      const filterValue = filterValues[filter.key]
-      if (filterValue === "all") return true
+      const filterValue = filterValues[filter.key];
+      if (filterValue === "all") return true;
 
-      const itemValue = item[filter.key]
+      const itemValue = item[filter.key];
       if (typeof itemValue === "string") {
-        return itemValue.toLowerCase().replace(/\s+/g, "") === filterValue.toLowerCase()
+        return (
+          itemValue.toLowerCase().replace(/\s+/g, "") ===
+          filterValue.toLowerCase()
+        );
       }
-      return itemValue === filterValue
-    })
+      return itemValue === filterValue;
+    });
 
-    return matchesSearch && matchesFilters
-  })
+    return matchesSearch && matchesFilters;
+  });
 
   const handleFilterChange = (filterKey: string, value: string) => {
-    setFilterValues((prev) => ({ ...prev, [filterKey]: value }))
-  }
+    setFilterValues((prev) => ({ ...prev, [filterKey]: value }));
+  };
 
   const renderCellContent = (item: T, column: Column<T>) => {
     if (column.render) {
-      return column.render(item)
+      return column.render(item);
     }
 
-    const value = item[column.key as keyof T]
-    return value?.toString() || ""
-  }
+    const value = item[column.key as keyof T];
+    return value?.toString() || "";
+  };
 
   return (
     <div className={className}>
@@ -105,11 +124,15 @@ export function DataTable<T extends Record<string, any>>({
                 <Select
                   key={filter.key}
                   value={filterValues[filter.key]}
-                  onValueChange={(value) => handleFilterChange(filter.key, value)}
+                  onValueChange={(value) =>
+                    handleFilterChange(filter.key, value)
+                  }
                 >
                   <SelectTrigger className="w-[140px]">
                     <Filter className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder={filter.placeholder || filter.label} />
+                    <SelectValue
+                      placeholder={filter.placeholder || filter.label}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All {filter.label}</SelectItem>
@@ -127,14 +150,16 @@ export function DataTable<T extends Record<string, any>>({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+      <div className="bg-white rounded-lg border border-gray-200 ">
         <Table>
           <TableHeader>
-            <TableRow className="bg-gray-100 hover:bg-gray-100">
+            <TableRow className="bg-white hover:bg-white">
               {columns.map((column, index) => (
                 <TableHead
                   key={index}
-                  className={`px-2 py-2 text-xs font-medium text-gray-700 uppercase tracking-wide ${column.className || ""}`}
+                  className={`px-2 py-2 text-xs font-medium text-gray-700 uppercase tracking-wide ${
+                    column.className || ""
+                  }`}
                   style={{ width: column.width }}
                 >
                   {column.header}
@@ -146,16 +171,22 @@ export function DataTable<T extends Record<string, any>>({
             {filteredData.map((item, index) => (
               <TableRow
                 key={index}
-                className={`hover:bg-gray-50 ${onRowClick ? "cursor-pointer" : ""}`}
+                className={`hover:bg-gray-50 ${
+                  onRowClick ? "cursor-pointer" : ""
+                }`}
                 onClick={() => onRowClick?.(item)}
               >
                 {columns.map((column, colIndex) => (
                   <TableCell
                     key={colIndex}
-                    className={`px-2 py-2 text-xs text-gray-900 ${column.className || ""}`}
+                    className={`px-2 py-2 text-xs text-gray-900 ${
+                      column.className || ""
+                    }`}
                     style={{ width: column.width }}
                   >
-                    <div className="truncate">{renderCellContent(item, column)}</div>
+                    <div className="truncate">
+                      {renderCellContent(item, column)}
+                    </div>
                   </TableCell>
                 ))}
               </TableRow>
@@ -164,16 +195,23 @@ export function DataTable<T extends Record<string, any>>({
         </Table>
       </div>
 
-      {filteredData.length === 0 && <div className="text-center py-12 text-gray-500 text-sm">{emptyMessage}</div>}
+      {filteredData.length === 0 && (
+        <div className="text-center py-12 text-gray-500 text-sm">
+          {emptyMessage}
+        </div>
+      )}
     </div>
-  )
+  );
 }
 
 // Utility function for status badges
-export const createStatusBadge = (status: string, variants: Record<string, string>) => {
-  const variant = variants[status.toLowerCase()] || "secondary"
-  return <Badge className={variant}>{status}</Badge>
-}
+export const createStatusBadge = (
+  status: string,
+  variants: Record<string, string>
+) => {
+  const variant = variants[status.toLowerCase()] || "secondary";
+  return <Badge className={variant}>{status}</Badge>;
+};
 
 // Utility function for currency formatting
 export const formatCurrency = (amount: number) => {
@@ -181,8 +219,8 @@ export const formatCurrency = (amount: number) => {
     style: "currency",
     currency: "KES",
     minimumFractionDigits: 0,
-  }).format(amount)
-}
+  }).format(amount);
+};
 
 // Utility function for date formatting
 export const formatDate = (dateString: string) => {
@@ -190,5 +228,5 @@ export const formatDate = (dateString: string) => {
     year: "numeric",
     month: "short",
     day: "numeric",
-  })
-}
+  });
+};

@@ -19,6 +19,11 @@ import {
 import { Search } from "lucide-react";
 import { MemberSearchDialog } from "../components/member-search-dialog";
 import { LoanTypeSearchDialog } from "../components/loan-type-search-dialog";
+import { createLoanAction } from "@/lib/services/loans/actions";
+import { getMemberAccountsByIdAction } from "@/lib/services/accounting/actions";
+import { Account } from "@/lib/services/accounting/data";
+import { useRouter } from "next/navigation";
+import { toast } from "@/hooks/use-toast";
 
 interface Member {
   id: number;
@@ -34,7 +39,7 @@ interface Member {
 interface LoanType {
   id: number;
   name: string;
-  description: string;
+  description: string | null;
   default_interest_rate: number;
   max_term_months: number;
   created_at: string;
@@ -51,6 +56,7 @@ const LOAN_PURPOSES = [
 ];
 
 export default function NewLoanApplicationPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     memberId: "",
     memberDescription: "",
@@ -58,18 +64,11 @@ export default function NewLoanApplicationPage() {
     loanTypeDescription: "",
     requestedAmount: "",
     purpose: "",
-    purposeDescription: "",
     repaymentPeriod: "",
-    guarantor1: "",
-    guarantor1Description: "",
-    guarantor2: "",
-    guarantor2Description: "",
-    collateral: "",
-    collateralDescription: "",
-    otherLoans: "",
-    otherLoansDescription: "",
-    monthlyIncome: "",
-    incomeSource: "",
+    accountId: "",
+    accountDescription: "",
+    guarantorId: "",
+    guarantorDescription: "",
   });
 
   const [calculatedPayment, setCalculatedPayment] = useState<number | null>(
@@ -79,10 +78,11 @@ export default function NewLoanApplicationPage() {
   const [selectedLoanType, setSelectedLoanType] = useState<LoanType | null>(
     null
   );
+  const [memberAccounts, setMemberAccounts] = useState<Account[]>([]);
   const [memberSearchOpen, setMemberSearchOpen] = useState(false);
   const [loanTypeSearchOpen, setLoanTypeSearchOpen] = useState(false);
-  const [guarantor1SearchOpen, setGuarantor1SearchOpen] = useState(false);
-  const [guarantor2SearchOpen, setGuarantor2SearchOpen] = useState(false);
+  const [guarantorSearchOpen, setGuarantorSearchOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const calculatePayments = () => {
     const amount = Number.parseFloat(formData.requestedAmount);
@@ -114,18 +114,73 @@ export default function NewLoanApplicationPage() {
     }
   }, [formData.requestedAmount, formData.repaymentPeriod, selectedLoanType]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission
-    console.log("Loan application submitted:", formData);
+    setIsSubmitting(true);
+
+    try {
+      const loanData = {
+        loan_type_id: parseInt(formData.loanTypeId),
+        amount_requested: parseFloat(formData.requestedAmount),
+        purpose: formData.purpose,
+        member_id: parseInt(formData.memberId),
+        account_id: parseInt(formData.accountId),
+        guarantor_id: formData.guarantorId
+          ? [parseInt(formData.guarantorId)]
+          : [],
+      };
+
+      const success = await createLoanAction(loanData);
+
+      if (success) {
+        toast({
+          title: "Success",
+          description: "Loan application created successfully",
+        });
+        router.push("/loans/applications");
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to create loan application",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error creating loan:", error);
+      toast({
+        title: "Error",
+        description: "An error occurred while creating the loan application",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleMemberSelect = (member: Member) => {
+  const handleMemberSelect = async (member: Member) => {
     setFormData({
       ...formData,
       memberId: member.id.toString(),
       memberDescription: `${member.full_name} - ${member.email} - ${member.phone_number}`,
     });
+
+    // Fetch member accounts
+    try {
+      const accounts = await getMemberAccountsByIdAction(member.id);
+      setMemberAccounts(accounts);
+      toast({
+        title: "Member Selected",
+        description: `Selected ${member.full_name} and loaded ${accounts.length} account(s)`,
+      });
+    } catch (error) {
+      console.error("Failed to fetch member accounts:", error);
+      setMemberAccounts([]);
+      toast({
+        title: "Error",
+        description: "Failed to load member accounts",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleLoanTypeSelect = (loanType: LoanType) => {
@@ -133,24 +188,42 @@ export default function NewLoanApplicationPage() {
     setFormData({
       ...formData,
       loanTypeId: loanType.id.toString(),
-      loanTypeDescription: `${loanType.name} - ${loanType.default_interest_rate}% APR - Max Term: ${loanType.max_term_months} months`,
+      loanTypeDescription: `${loanType.name} - ${
+        loanType.default_interest_rate
+      }% APR - Max Term: ${loanType.max_term_months} months${
+        loanType.description ? ` - ${loanType.description}` : ""
+      }`,
       repaymentPeriod: loanType.max_term_months.toString(),
     });
-  };
-
-  const handleGuarantor1Select = (member: Member) => {
-    setFormData({
-      ...formData,
-      guarantor1: member.id.toString(),
-      guarantor1Description: `${member.full_name} - ${member.email} - ${member.phone_number}`,
+    toast({
+      title: "Loan Type Selected",
+      description: `Selected ${loanType.name} with ${loanType.default_interest_rate}% interest rate`,
     });
   };
 
-  const handleGuarantor2Select = (member: Member) => {
+  const handleAccountSelect = (account: Account) => {
     setFormData({
       ...formData,
-      guarantor2: member.id.toString(),
-      guarantor2Description: `${member.full_name} - ${member.email} - ${member.phone_number}`,
+      accountId: account.account_id.toString(),
+      accountDescription: `${account.account_type.label} - ${
+        account.account_id
+      } - Balance: KES ${account.balance.toLocaleString()}`,
+    });
+    toast({
+      title: "Account Selected",
+      description: `Selected ${account.account_type.label} account #${account.account_id}`,
+    });
+  };
+
+  const handleGuarantorSelect = (member: Member) => {
+    setFormData({
+      ...formData,
+      guarantorId: member.id.toString(),
+      guarantorDescription: `${member.full_name} - ${member.email} - ${member.phone_number}`,
+    });
+    toast({
+      title: "Guarantor Selected",
+      description: `Selected ${member.full_name} as guarantor`,
     });
   };
 
@@ -220,29 +293,66 @@ export default function NewLoanApplicationPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="monthlyIncome">Monthly Income (KES)</Label>
-                  <Input
-                    id="monthlyIncome"
-                    type="number"
-                    placeholder="Enter monthly income"
-                    value={formData.monthlyIncome}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        monthlyIncome: e.target.value,
-                      })
-                    }
-                  />
+                  <Label htmlFor="accountId">Destination Account</Label>
+                  <div className="relative">
+                    <Input
+                      id="accountId"
+                      placeholder="Select member first to see accounts"
+                      value={formData.accountId}
+                      className="pr-10 cursor-pointer"
+                      onClick={() => {
+                        if (memberAccounts.length > 0) {
+                          // Show account selection dialog
+                        }
+                      }}
+                      readOnly
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3"
+                      onClick={() => {
+                        if (memberAccounts.length > 0) {
+                          // Show account selection dialog
+                        }
+                      }}
+                      disabled={memberAccounts.length === 0}
+                    >
+                      <Search className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  {memberAccounts.length > 0 && (
+                    <div className="space-y-2">
+                      <Label>Available Accounts:</Label>
+                      <div className="space-y-1">
+                        {memberAccounts.map((account) => (
+                          <div
+                            key={account.account_id}
+                            className="p-2 border rounded cursor-pointer hover:bg-muted"
+                            onClick={() => handleAccountSelect(account)}
+                          >
+                            <div className="font-medium">
+                              {account.account_type.label}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              Account #{account.account_id} - Balance: KES{" "}
+                              {account.balance.toLocaleString()}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="incomeSource">Income Source</Label>
+                  <Label htmlFor="accountDescription">Selected Account</Label>
                   <Input
-                    id="incomeSource"
-                    placeholder="Employment, business, etc."
-                    value={formData.incomeSource}
-                    onChange={(e) =>
-                      setFormData({ ...formData, incomeSource: e.target.value })
-                    }
+                    id="accountDescription"
+                    placeholder="Account details will be populated automatically"
+                    value={formData.accountDescription}
+                    readOnly
+                    className="bg-muted"
                   />
                 </div>
               </div>
@@ -400,47 +510,14 @@ export default function NewLoanApplicationPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="purposeDescription">
-                    Purpose Description
-                  </Label>
-                  <Textarea
-                    id="purposeDescription"
-                    placeholder="Provide detailed information about how the loan will be used"
-                    value={formData.purposeDescription}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        purposeDescription: e.target.value,
-                      })
-                    }
-                    rows={3}
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Guarantors */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Guarantors</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="guarantor1">
-                    Primary Guarantor (Member ID)
-                  </Label>
+                  <Label htmlFor="guarantorId">Guarantor (Optional)</Label>
                   <div className="relative">
                     <Input
-                      id="guarantor1"
+                      id="guarantorId"
                       placeholder="Click to search for guarantor"
-                      value={formData.guarantor1}
-                      onChange={(e) =>
-                        setFormData({ ...formData, guarantor1: e.target.value })
-                      }
+                      value={formData.guarantorId}
                       className="pr-10 cursor-pointer"
-                      onClick={() => setGuarantor1SearchOpen(true)}
+                      onClick={() => setGuarantorSearchOpen(true)}
                       readOnly
                     />
                     <Button
@@ -448,59 +525,20 @@ export default function NewLoanApplicationPage() {
                       variant="ghost"
                       size="sm"
                       className="absolute right-0 top-0 h-full px-3"
-                      onClick={() => setGuarantor1SearchOpen(true)}
+                      onClick={() => setGuarantorSearchOpen(true)}
                     >
                       <Search className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="guarantor1Description">
-                    Primary Guarantor Details
+                  <Label htmlFor="guarantorDescription">
+                    Guarantor Details
                   </Label>
                   <Input
-                    id="guarantor1Description"
+                    id="guarantorDescription"
                     placeholder="Guarantor details will be populated automatically"
-                    value={formData.guarantor1Description}
-                    readOnly
-                    className="bg-muted"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="guarantor2">
-                    Secondary Guarantor (Member ID)
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id="guarantor2"
-                      placeholder="Click to search for guarantor"
-                      value={formData.guarantor2}
-                      onChange={(e) =>
-                        setFormData({ ...formData, guarantor2: e.target.value })
-                      }
-                      className="pr-10 cursor-pointer"
-                      onClick={() => setGuarantor2SearchOpen(true)}
-                      readOnly
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3"
-                      onClick={() => setGuarantor2SearchOpen(true)}
-                    >
-                      <Search className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="guarantor2Description">
-                    Secondary Guarantor Details
-                  </Label>
-                  <Input
-                    id="guarantor2Description"
-                    placeholder="Guarantor details will be populated automatically"
-                    value={formData.guarantor2Description}
+                    value={formData.guarantorDescription}
                     readOnly
                     className="bg-muted"
                   />
@@ -509,70 +547,12 @@ export default function NewLoanApplicationPage() {
             </CardContent>
           </Card>
 
-          {/* Additional Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Additional Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="collateral">
-                  Collateral/Security (Optional)
-                </Label>
-                <Textarea
-                  id="collateral"
-                  placeholder="Describe any collateral or security offered"
-                  value={formData.collateral}
-                  onChange={(e) =>
-                    setFormData({ ...formData, collateral: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="collateralDescription">
-                  Collateral Details
-                </Label>
-                <Textarea
-                  id="collateralDescription"
-                  placeholder="Provide detailed information about the collateral including estimated value, condition, and ownership documents"
-                  value={formData.collateralDescription}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      collateralDescription: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="otherLoans">Other Outstanding Loans</Label>
-                <Textarea
-                  id="otherLoans"
-                  placeholder="List any other outstanding loans or financial obligations"
-                  value={formData.otherLoans}
-                  onChange={(e) =>
-                    setFormData({ ...formData, otherLoans: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="otherLoansDescription">
-                  Outstanding Loans Details
-                </Label>
-                <Textarea
-                  id="otherLoansDescription"
-                  placeholder="Provide details about outstanding loans including amounts, monthly payments, remaining terms, and lenders"
-                  value={formData.otherLoansDescription}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      otherLoansDescription: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
+          {/* Submit Button */}
+          <div className="flex justify-end">
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Creating Loan..." : "Create Loan Application"}
+            </Button>
+          </div>
 
           {/* Application Summary */}
           {selectedLoanType && formData.requestedAmount && (
@@ -643,17 +623,10 @@ export default function NewLoanApplicationPage() {
       />
 
       <MemberSearchDialog
-        open={guarantor1SearchOpen}
-        onOpenChange={setGuarantor1SearchOpen}
-        onSelectMember={handleGuarantor1Select}
-        title="Select Primary Guarantor"
-      />
-
-      <MemberSearchDialog
-        open={guarantor2SearchOpen}
-        onOpenChange={setGuarantor2SearchOpen}
-        onSelectMember={handleGuarantor2Select}
-        title="Select Secondary Guarantor"
+        open={guarantorSearchOpen}
+        onOpenChange={setGuarantorSearchOpen}
+        onSelectMember={handleGuarantorSelect}
+        title="Select Guarantor"
       />
     </div>
   );

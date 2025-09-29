@@ -1,133 +1,142 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Eye, CheckCircle, XCircle, Plus } from "lucide-react"
-import { TopNavigation } from "@/components/top-navigation"
-import { DataTable, type Column, type FilterOption, formatCurrency } from "@/components/data-table"
-import { useRouter } from "next/navigation"
-
-// Mock data for loan applications
-const loanApplications = [
-  {
-    id: "LA001",
-    memberName: "John Doe",
-    memberNumber: "M001",
-    loanType: "Personal Loan",
-    requestedAmount: 50000,
-    purpose: "Business Expansion",
-    applicationDate: "2024-01-15",
-    status: "pending",
-    guarantors: 2,
-    collateral: "Property Title",
-    monthlyIncome: 75000,
-    creditScore: 720,
-  },
-  {
-    id: "LA002",
-    memberName: "Jane Smith",
-    memberNumber: "M002",
-    loanType: "Emergency Loan",
-    requestedAmount: 25000,
-    purpose: "Medical Emergency",
-    applicationDate: "2024-01-14",
-    status: "approved",
-    guarantors: 1,
-    collateral: "Salary Assignment",
-    monthlyIncome: 45000,
-    creditScore: 680,
-  },
-  {
-    id: "LA003",
-    memberName: "Mike Johnson",
-    memberNumber: "M003",
-    loanType: "Development Loan",
-    requestedAmount: 100000,
-    purpose: "Home Construction",
-    applicationDate: "2024-01-13",
-    status: "rejected",
-    guarantors: 3,
-    collateral: "Land Title",
-    monthlyIncome: 120000,
-    creditScore: 650,
-  },
-  {
-    id: "LA004",
-    memberName: "Sarah Wilson",
-    memberNumber: "M004",
-    loanType: "School Fees Loan",
-    requestedAmount: 35000,
-    purpose: "Education",
-    applicationDate: "2024-01-12",
-    status: "under_review",
-    guarantors: 2,
-    collateral: "Salary Assignment",
-    monthlyIncome: 60000,
-    creditScore: 700,
-  },
-  {
-    id: "LA005",
-    memberName: "David Brown",
-    memberNumber: "M005",
-    loanType: "Asset Financing",
-    requestedAmount: 80000,
-    purpose: "Vehicle Purchase",
-    applicationDate: "2024-01-11",
-    status: "pending",
-    guarantors: 2,
-    collateral: "Vehicle Logbook",
-    monthlyIncome: 90000,
-    creditScore: 740,
-  },
-]
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Eye, CheckCircle, XCircle, Plus } from "lucide-react";
+import { TopNavigation } from "@/components/top-navigation";
+import {
+  DataTable,
+  type Column,
+  type FilterOption,
+  formatCurrency,
+} from "@/components/data-table";
+import { useRouter } from "next/navigation";
+import {
+  getLoanApplicationsAction,
+  approveLoanAction,
+  rejectLoanAction,
+} from "@/lib/services/loans/actions";
+import { LoanApplication } from "@/lib/services/loans/data";
+import { toast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 const getStatusBadge = (status: string) => {
   switch (status) {
     case "approved":
-      return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Approved</Badge>
+      return (
+        <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
+          Approved
+        </Badge>
+      );
     case "rejected":
-      return <Badge className="bg-red-100 text-red-800 hover:bg-red-100">Rejected</Badge>
+      return (
+        <Badge className="bg-red-100 text-red-800 hover:bg-red-100">
+          Rejected
+        </Badge>
+      );
     case "pending":
-      return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">Pending</Badge>
+      return (
+        <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">
+          Pending
+        </Badge>
+      );
     case "under_review":
-      return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">Under Review</Badge>
+      return (
+        <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">
+          Under Review
+        </Badge>
+      );
     default:
-      return <Badge variant="secondary">{status}</Badge>
+      return <Badge variant="secondary">{status}</Badge>;
   }
-}
+};
 
 export default function LoanApplicationsPage() {
-  const router = useRouter()
+  const router = useRouter();
+  const [applications, setApplications] = useState<LoanApplication[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<
+    "none" | "pending" | "approved" | "rejected" | "cancelled" | "disbursed"
+  >("none");
+  const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
+  const [selectedApplication, setSelectedApplication] =
+    useState<LoanApplication | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [processing, setProcessing] = useState(false);
 
-  const columns: Column<(typeof loanApplications)[0]>[] = [
+  useEffect(() => {
+    const fetchApplications = async () => {
+      try {
+        const data = await getLoanApplicationsAction(statusFilter);
+        setApplications(data);
+      } catch (error) {
+        console.error("Failed to fetch loan applications:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load loan applications",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchApplications();
+  }, [statusFilter]);
+
+  const columns: Column<LoanApplication>[] = [
     { key: "id", header: "ID", className: "font-medium", width: "80px" },
     {
-      key: "memberName",
+      key: "member",
       header: "Member",
       width: "150px",
       render: (application) => (
         <div>
-          <div className="font-medium text-xs">{application.memberName}</div>
-          <div className="text-xs text-muted-foreground">{application.memberNumber}</div>
+          <div className="font-medium text-xs">
+            {application.member.full_name}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            ID: {application.member.id}
+          </div>
         </div>
       ),
     },
-    { key: "loanType", header: "Type", width: "120px" },
     {
-      key: "requestedAmount",
+      key: "loan_type",
+      header: "Type",
+      width: "120px",
+      render: (application) => application.loan_type.name,
+    },
+    {
+      key: "amount_requested",
       header: "Amount",
       width: "100px",
       render: (application) => (
-        <span className="font-medium text-xs">{formatCurrency(application.requestedAmount)}</span>
+        <span className="font-medium text-xs">
+          {formatCurrency(application.amount_requested)}
+        </span>
       ),
     },
     { key: "purpose", header: "Purpose", width: "120px" },
     {
-      key: "applicationDate",
+      key: "applied_at",
       header: "Date",
       width: "90px",
       render: (application) =>
-        new Date(application.applicationDate).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+        new Date(application.applied_at).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        }),
     },
     {
       key: "status",
@@ -135,7 +144,6 @@ export default function LoanApplicationsPage() {
       width: "100px",
       render: (application) => getStatusBadge(application.status),
     },
-    { key: "guarantors", header: "Guarantors", width: "80px" },
     {
       key: "actions",
       header: "Actions",
@@ -147,18 +155,36 @@ export default function LoanApplicationsPage() {
             size="sm"
             className="h-7 w-7 p-0"
             onClick={(e) => {
-              e.stopPropagation() // Prevent row click when clicking action button
-              router.push(`/loans/info/${application.id}`)
+              e.stopPropagation(); // Prevent row click when clicking action button
+              router.push(`/loans/info/${application.id}`);
             }}
           >
             <Eye className="h-3 w-3" />
           </Button>
           {application.status === "pending" && (
             <>
-              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-green-600 hover:text-green-700">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleApprove(application);
+                }}
+                disabled={processing}
+              >
                 <CheckCircle className="h-3 w-3" />
               </Button>
-              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-red-600 hover:text-red-700">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openRejectDialog(application);
+                }}
+                disabled={processing}
+              >
                 <XCircle className="h-3 w-3" />
               </Button>
             </>
@@ -166,7 +192,7 @@ export default function LoanApplicationsPage() {
         </div>
       ),
     },
-  ]
+  ];
 
   const filters: FilterOption[] = [
     {
@@ -174,29 +200,101 @@ export default function LoanApplicationsPage() {
       label: "Status",
       placeholder: "Filter by status",
       options: [
+        { value: "none", label: "All" },
         { value: "pending", label: "Pending" },
-        { value: "under_review", label: "Under Review" },
         { value: "approved", label: "Approved" },
         { value: "rejected", label: "Rejected" },
+        { value: "cancelled", label: "Cancelled" },
+        { value: "disbursed", label: "Disbursed" },
       ],
     },
-    {
-      key: "loanType",
-      label: "Loan Type",
-      placeholder: "Filter by loan type",
-      options: [
-        { value: "Personal Loan", label: "Personal Loan" },
-        { value: "Emergency Loan", label: "Emergency Loan" },
-        { value: "Development Loan", label: "Development Loan" },
-        { value: "School Fees Loan", label: "School Fees Loan" },
-        { value: "Asset Financing", label: "Asset Financing" },
-      ],
-    },
-  ]
+  ];
 
-  const handleRowClick = (application: (typeof loanApplications)[0]) => {
-    router.push(`/loans/info/${application.id}`)
-  }
+  const handleRowClick = (application: LoanApplication) => {
+    router.push(`/loans/info/${application.id}`);
+  };
+
+  const handleApprove = async (application: LoanApplication) => {
+    setProcessing(true);
+    try {
+      const success = await approveLoanAction(application.id);
+      if (success) {
+        toast({
+          title: "Success",
+          description: `Loan application ${application.id} has been approved`,
+        });
+        // Refresh the applications list
+        const data = await getLoanApplicationsAction(statusFilter);
+        setApplications(data);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to approve loan application",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error approving loan:", error);
+      toast({
+        title: "Error",
+        description: "An error occurred while approving the loan",
+        variant: "destructive",
+      });
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleReject = async () => {
+    if (!selectedApplication || !rejectionReason.trim()) {
+      toast({
+        title: "Error",
+        description: "Please provide a reason for rejection",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setProcessing(true);
+    try {
+      const success = await rejectLoanAction(
+        selectedApplication.id,
+        rejectionReason
+      );
+      if (success) {
+        toast({
+          title: "Success",
+          description: `Loan application ${selectedApplication.id} has been rejected`,
+        });
+        // Refresh the applications list
+        const data = await getLoanApplicationsAction(statusFilter);
+        setApplications(data);
+        setRejectDialogOpen(false);
+        setRejectionReason("");
+        setSelectedApplication(null);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to reject loan application",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error rejecting loan:", error);
+      toast({
+        title: "Error",
+        description: "An error occurred while rejecting the loan",
+        variant: "destructive",
+      });
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const openRejectDialog = (application: LoanApplication) => {
+    setSelectedApplication(application);
+    setRejectDialogOpen(true);
+  };
 
   return (
     <div>
@@ -207,7 +305,11 @@ export default function LoanApplicationsPage() {
           { label: "Applications", href: "/loans/applications" },
         ]}
         actions={
-          <Button size="sm" className="bg-gray-900 hover:bg-gray-800">
+          <Button
+            size="sm"
+            className="bg-gray-900 hover:bg-gray-800"
+            onClick={() => router.push("/loans/new")}
+          >
             <Plus className="h-4 w-4 mr-2" />
             New Application
           </Button>
@@ -216,15 +318,72 @@ export default function LoanApplicationsPage() {
 
       <div className="max-w-7xl mx-auto p-6 pt-20">
         <DataTable
-          data={loanApplications}
+          data={applications}
           columns={columns}
-          searchFields={["memberName", "memberNumber", "id"]}
-          searchPlaceholder="Search by name, member number, or application ID..."
+          searchFields={["member.full_name", "id"]}
+          searchPlaceholder="Search by name or application ID..."
           filters={filters}
           emptyMessage="No loan applications found matching your criteria."
           onRowClick={handleRowClick}
+          onFilterChange={handleFilterChange}
+          loading={loading}
         />
       </div>
+
+      {/* Reject Dialog */}
+      <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject Loan Application</DialogTitle>
+            <DialogDescription>
+              Please provide a reason for rejecting this loan application.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {selectedApplication && (
+              <div className="p-3 bg-gray-50 rounded-lg">
+                <div className="text-sm font-medium">
+                  Application #{selectedApplication.id}
+                </div>
+                <div className="text-sm text-gray-600">
+                  {selectedApplication.member.full_name} -{" "}
+                  {formatCurrency(selectedApplication.amount_requested)}
+                </div>
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="rejectionReason">Reason for Rejection *</Label>
+              <Textarea
+                id="rejectionReason"
+                placeholder="Enter the reason for rejecting this loan application..."
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                rows={4}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setRejectDialogOpen(false);
+                setRejectionReason("");
+                setSelectedApplication(null);
+              }}
+              disabled={processing}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleReject}
+              disabled={processing || !rejectionReason.trim()}
+            >
+              {processing ? "Rejecting..." : "Reject Application"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
-  )
+  );
 }

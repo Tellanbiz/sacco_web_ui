@@ -1,138 +1,146 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Eye, Calendar, Banknote } from "lucide-react"
-import { TopNavigation } from "@/components/top-navigation"
-import { DataTable, type Column, type FilterOption } from "@/components/data-table"
-import { formatCurrency } from "@/utils/currency"
-
-// Mock data for loans pending disbursement
-const pendingDisbursementLoans = [
-  {
-    id: "LN006",
-    memberName: "Alice Cooper",
-    memberNumber: "M006",
-    loanType: "Personal Loan",
-    approvedAmount: 400000,
-    interestRate: 12,
-    approvalDate: "2024-11-20",
-    loanOfficer: "James Wilson",
-    guarantor: "Bob Johnson",
-    status: "Approved",
-  },
-  {
-    id: "LN007",
-    memberName: "Robert Taylor",
-    memberNumber: "M007",
-    loanType: "Business Loan",
-    approvedAmount: 1200000,
-    interestRate: 15,
-    approvalDate: "2024-11-18",
-    loanOfficer: "Sarah Mitchell",
-    guarantor: "Emma Davis",
-    status: "Approved",
-  },
-  {
-    id: "LN008",
-    memberName: "Emma Wilson",
-    memberNumber: "M008",
-    loanType: "Emergency Loan",
-    approvedAmount: 150000,
-    interestRate: 10,
-    approvalDate: "2024-11-22",
-    loanOfficer: "Michael Brown",
-    guarantor: "David Lee",
-    status: "Approved",
-  },
-  {
-    id: "LN009",
-    memberName: "James Anderson",
-    memberNumber: "M009",
-    loanType: "Development Loan",
-    approvedAmount: 900000,
-    interestRate: 14,
-    approvalDate: "2024-11-19",
-    loanOfficer: "Lisa Thompson",
-    guarantor: "Mark Wilson",
-    status: "Approved",
-  },
-  {
-    id: "LN010",
-    memberName: "Lisa Martinez",
-    memberNumber: "M010",
-    loanType: "Personal Loan",
-    approvedAmount: 350000,
-    interestRate: 12,
-    approvalDate: "2024-11-21",
-    loanOfficer: "John Davis",
-    guarantor: "Anna Smith",
-    status: "Approved",
-  },
-]
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Eye, Calendar, Banknote } from "lucide-react";
+import { TopNavigation } from "@/components/top-navigation";
+import {
+  DataTable,
+  type Column,
+  type FilterOption,
+} from "@/components/data-table";
+import { formatCurrency } from "@/utils/currency";
+import {
+  getLoanApplicationsAction,
+  disburseLoanAction,
+} from "@/lib/services/loans/actions";
+import { LoanApplication } from "@/lib/services/loans/data";
+import { toast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 export default function PendingDisbursementPage() {
-  const columns: Column<(typeof pendingDisbursementLoans)[0]>[] = [
+  const router = useRouter();
+  const [applications, setApplications] = useState<LoanApplication[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+
+  useEffect(() => {
+    const fetchApprovedApplications = async () => {
+      try {
+        const data = await getLoanApplicationsAction("approved");
+        setApplications(data);
+      } catch (error) {
+        console.error("Failed to fetch approved applications:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load approved applications",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchApprovedApplications();
+  }, []);
+
+  const handleDisburse = async (application: LoanApplication) => {
+    setProcessing(true);
+    try {
+      const success = await disburseLoanAction(application.id);
+      if (success) {
+        toast({
+          title: "Success",
+          description: `Loan ${application.id} has been disbursed successfully`,
+        });
+        // Refresh the applications list
+        const data = await getLoanApplicationsAction("approved");
+        setApplications(data);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to disburse loan",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error disbursing loan:", error);
+      toast({
+        title: "Error",
+        description: "An error occurred while disbursing the loan",
+        variant: "destructive",
+      });
+    } finally {
+      setProcessing(false);
+    }
+  };
+  const columns: Column<LoanApplication>[] = [
     { key: "id", header: "Loan ID", className: "font-medium" },
     {
-      key: "memberName",
+      key: "member",
       header: "Member",
-      render: (loan) => (
+      render: (application) => (
         <div>
-          <div className="font-medium">{loan.memberName}</div>
-          <div className="text-sm text-gray-500">{loan.memberNumber}</div>
+          <div className="font-medium">{application.member.full_name}</div>
+          <div className="text-sm text-gray-500">
+            ID: {application.member.id}
+          </div>
         </div>
       ),
     },
-    { key: "loanType", header: "Loan Type" },
     {
-      key: "approvedAmount",
+      key: "loan_type",
+      header: "Loan Type",
+      render: (application) => application.loan_type.name,
+    },
+    {
+      key: "amount_requested",
       header: "Approved Amount",
-      render: (loan) => <span className="font-medium text-green-600">{formatCurrency(loan.approvedAmount)}</span>,
+      render: (application) => (
+        <span className="font-medium text-green-600">
+          {formatCurrency(application.amount_requested)}
+        </span>
+      ),
     },
     {
-      key: "interestRate",
-      header: "Interest Rate",
-      render: (loan) => `${loan.interestRate}%`,
-    },
-    {
-      key: "approvalDate",
+      key: "applied_at",
       header: "Approval Date",
-      render: (loan) =>
-        new Date(loan.approvalDate).toLocaleDateString("en-US", {
+      render: (application) =>
+        new Date(application.applied_at).toLocaleDateString("en-US", {
           year: "numeric",
           month: "short",
           day: "numeric",
         }),
     },
     {
-      key: "loanOfficer",
-      header: "Loan Officer",
-      render: (loan) => <span className="text-sm">{loan.loanOfficer}</span>,
-    },
-    {
       key: "actions",
       header: "Actions",
-      render: () => (
+      render: (application) => (
         <div className="flex items-center space-x-2">
-          <Button variant="ghost" size="sm">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push(`/loans/info/${application.id}`)}
+          >
             <Eye className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             size="sm"
             className="text-green-600 border-green-200 hover:bg-green-50 bg-transparent"
+            onClick={() => handleDisburse(application)}
+            disabled={processing}
           >
             <Banknote className="h-4 w-4 mr-1" />
-            Disburse
+            {processing ? "Processing..." : "Disburse"}
           </Button>
         </div>
       ),
     },
-  ]
+  ];
 
   const filters: FilterOption[] = [
     {
-      key: "loanType",
+      key: "loan_type.name",
       label: "Loan Type",
       options: [
         { value: "Personal Loan", label: "Personal Loan" },
@@ -141,7 +149,7 @@ export default function PendingDisbursementPage() {
         { value: "Development Loan", label: "Development Loan" },
       ],
     },
-  ]
+  ];
 
   return (
     <div>
@@ -149,7 +157,10 @@ export default function PendingDisbursementPage() {
         breadcrumbs={[
           { label: "Dashboard", href: "/" },
           { label: "Loans", href: "/loans" },
-          { label: "Pending Disbursement", href: "/loans/pending-disbursement" },
+          {
+            label: "Pending Disbursement",
+            href: "/loans/pending-disbursement",
+          },
         ]}
         actions={
           <div className="flex items-center space-x-3">
@@ -167,14 +178,15 @@ export default function PendingDisbursementPage() {
 
       <div className="max-w-7xl mx-auto p-6 pt-20">
         <DataTable
-          data={pendingDisbursementLoans}
+          data={applications}
           columns={columns}
-          searchFields={["memberName", "memberNumber", "id", "loanOfficer"]}
-          searchPlaceholder="Search by member name, number, loan ID, or officer..."
+          searchFields={["member.full_name", "id"]}
+          searchPlaceholder="Search by member name or loan ID..."
           filters={filters}
-          emptyMessage="No loans pending disbursement found matching your criteria."
+          emptyMessage="No approved applications pending disbursement found."
+          loading={loading}
         />
       </div>
     </div>
-  )
+  );
 }
