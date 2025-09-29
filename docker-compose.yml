@@ -4,7 +4,7 @@ services:
   checklist-ui:
     build: .
     ports:
-      - "3000:3011"
+      - "3011:3000"
     environment:
       - NEXT_PUBLIC_API_URL=https://saccoapis.checkky.com
       - NEXT_ACCESS_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIxMTkxMTAwMDYsInN1YiI6IjQwNmRlZDExLTgyOTEtNDU2YS05OGZhLTg4NGQ0YWZlOTg3NyJ9.bSYmC_nhwSPZ07F5emYY0ow72Y7XHBU7cZpsLhQRdL4
