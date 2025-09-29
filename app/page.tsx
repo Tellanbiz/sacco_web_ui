@@ -1,13 +1,28 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, PiggyBank, FileText, TrendingUp } from "lucide-react"
 import { TopNavigation } from "@/components/top-navigation"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { AlertCircle } from "lucide-react"
 
-export default function HomePage() {
+interface HomePageProps {
+  searchParams: { error?: string }
+}
+
+export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <div>
       <TopNavigation breadcrumbs={[{ label: "Dashboard" }]} />
 
       <div className="max-w-7xl mx-auto p-4 pt-20">
+        {searchParams.error && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Authentication Error: {decodeURIComponent(searchParams.error)}
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">SACCO Management Dashboard</h1>
           <p className="text-gray-600 mt-1">

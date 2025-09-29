@@ -2,7 +2,7 @@ import type React from "react";
 import type { Metadata } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
-import { SaccoSidebar } from "@/components/sacco-sidebar";
+import { ConditionalLayout } from "@/components/conditional-layout";
 import { Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -27,8 +27,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`font-sans ${ibmPlexSans.variable}`}>
         <Suspense fallback={<div>Loading...</div>}>
-          <SaccoSidebar />
-          <main className="ml-64 min-h-screen bg-white">{children}</main>
+          <ConditionalLayout>{children}</ConditionalLayout>
         </Suspense>
         <Toaster />
       </body>

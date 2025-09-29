@@ -1,4 +1,5 @@
 import axios from "axios";
+import { cookies } from "next/headers";
 
 export const clientV1 = axios.create({
     baseURL: `${process.env.NEXT_PUBLIC_API_URL}/api/v1`,
@@ -16,6 +17,9 @@ export function clientError(error: any): string {
 
 }
 
-export function getToken() {
-    return process.env.NEXT_ACCESS_TOKEN;
+export async function getAccessToken() {
+     const cookieStore = await cookies();
+    const token = cookieStore.get("access_token")?.value;
+
+    return token?? process.env.NEXT_ACCESS_TOKEN;
 }

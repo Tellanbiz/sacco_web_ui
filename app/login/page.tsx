@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Checkbox } from "@/components/ui/checkbox"
 import { Eye, EyeOff, Building2, Lock, Mail } from "lucide-react"
 import Link from "next/link"
+import { signInWithEmailAction } from "@/lib/services/auth/actions"
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -24,28 +25,33 @@ export default function LoginPage() {
     e.preventDefault()
     setIsLoading(true)
 
-    // Simulate login process
-    setTimeout(() => {
+    // Create FormData for server action
+    const formDataObj = new FormData()
+    formDataObj.append("email", formData.email)
+    formDataObj.append("password", formData.password)
+
+    try {
+      await signInWithEmailAction(formDataObj)
+    } catch (error) {
+      console.error("Login failed:", error)
       setIsLoading(false)
-      // Handle login logic here
-      console.log("Login attempt:", formData)
-    }, 2000)
+    }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <div className="bg-primary rounded-full p-3">
-              <Building2 className="h-8 w-8 text-primary-foreground" />
+            <div className="bg-blue-600 rounded-full p-3">
+              <Building2 className="h-8 w-8 text-white" />
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900">SACCO Management</h1>
           <p className="text-gray-600 mt-2">Sign in to your account</p>
         </div>
 
-        <Card className="shadow-lg">
+        <Card className="border border-gray-200">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center">Welcome back</CardTitle>
             <CardDescription className="text-center">Enter your credentials to access your account</CardDescription>
@@ -55,14 +61,14 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Mail className="absolute left-3 top-4 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="pl-10"
+                    className="pl-10 h-12"
                     required
                   />
                 </div>
@@ -70,14 +76,14 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Lock className="absolute left-3 top-4 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="pl-10 pr-10"
+                    className="pl-10 pr-10 h-12"
                     required
                   />
                   <Button
@@ -125,8 +131,18 @@ export default function LoginPage() {
           </form>
         </Card>
 
-        <div className="text-center mt-8 text-sm text-gray-600">
+        <div className="text-center mt-8 text-sm text-gray-500">
           <p>© 2025 SACCO Management System. All rights reserved.</p>
+        </div>
+        
+        <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <h3 className="text-sm font-medium text-blue-900 mb-2">Demo Information</h3>
+          <p className="text-xs text-blue-700 mb-2">
+            The authentication system is connected to the production API. You'll need valid credentials to access the system.
+          </p>
+          <p className="text-xs text-blue-600">
+            If you don't have credentials, please contact your system administrator.
+          </p>
         </div>
       </div>
     </div>

@@ -1,10 +1,10 @@
-import { clientV1, getToken } from "@/lib/shared/client";
+import { clientV1, getAccessToken } from "@/lib/shared/client";
 import { CreateMemberParams, Member, MemberGetParams } from "./data";
 
-export async function getMembers(token: string, params: MemberGetParams): Promise<Member[]> {
+export async function getMembers(params: MemberGetParams): Promise<Member[]> {
     const res = await clientV1.get(`/members`, {
         headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${await getAccessToken()}`,
         },
         params: params,
     });
@@ -15,7 +15,7 @@ export async function createMember(member: CreateMemberParams): Promise<boolean>
     const res = await clientV1.post(`/members/register`, member,
         {
             headers: {
-                Authorization: `Bearer ${getToken()}`,
+                Authorization: `Bearer ${await getAccessToken()}`,
             },
         }
 
