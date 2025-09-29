@@ -296,6 +296,20 @@ export default function LoanApplicationsPage() {
     setRejectDialogOpen(true);
   };
 
+  const handleFilterChange = (key: string, value: string) => {
+    if (key === "status") {
+      setStatusFilter(
+        value as
+          | "none"
+          | "pending"
+          | "approved"
+          | "rejected"
+          | "cancelled"
+          | "disbursed"
+      );
+    }
+  };
+
   return (
     <div>
       <TopNavigation
