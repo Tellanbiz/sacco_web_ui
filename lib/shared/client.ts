@@ -18,8 +18,7 @@ export function clientError(error: any): string {
 }
 
 export async function getAccessToken() {
-     const cookieStore = await cookies();
-    const token = cookieStore.get("access_token")?.value;
-
-    return token?? process.env.NEXT_ACCESS_TOKEN;
+    const cookieStore = cookies();
+    const token = cookieStore.get("access_token")?.value;    
+    return token;
 }
