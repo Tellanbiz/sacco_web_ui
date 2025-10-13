@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SaccoSidebar } from "@/components/sacco-sidebar";
+import { SaccoSidebar } from "@/components/navigation/sacco-sidebar";
 
 interface ConditionalLayoutProps {
   children: React.ReactNode;

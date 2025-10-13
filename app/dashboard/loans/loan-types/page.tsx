@@ -291,7 +291,7 @@ export default function LoanTypesPage() {
     <div className="min-h-screen bg-background">
       <TopNavigation breadcrumbs={breadcrumbs} actions={addLoanTypeButton} />
 
-      <div className="max-w-7xl mx-auto p-6 pt-20">
+      <div className="px-8 py-4 pt-20">
         <DataTable
           data={loanTypes}
           columns={columns}

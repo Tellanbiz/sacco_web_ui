@@ -202,7 +202,7 @@ export default function LoanRepaymentsPage() {
         }
       />
 
-      <div className="max-w-7xl mx-auto p-6 pt-20">
+      <div className="px-8 py-4 pt-20">
         <DataTable
           data={repayments}
           columns={columns}

@@ -204,7 +204,7 @@ export default function LoanDetailPage({ params }: { params: { id: string } }) {
         breadcrumbs={[
           { label: "Dashboard", href: "/" },
           { label: "Loans", href: "/loans" },
-          { label: "Applications", href: "/loans/applications" },
+          { label: "Applications", href: "/dashboard/loans/applications" },
           {
             label: `Application ${params.id}`,
             href: `/loans/info/${params.id}`,
@@ -234,7 +234,7 @@ export default function LoanDetailPage({ params }: { params: { id: string } }) {
 
       <div className="pt-20 mx-auto p-4">
         <div className="mb-4">
-          <Link href="/loans/applications">
+          <Link href="/dashboard/loans/applications">
             <Button variant="ghost" size="sm" className="mb-4">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Applications

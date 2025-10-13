@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { TrendingUp, Search, Filter, Download, Plus } from "lucide-react"
+import { TrendingUp, Search, Filter, Download, Plus, Calendar } from "lucide-react"
+import { TopNavigation } from "@/components/top-navigation"
 
 // Mock data for deposits
 const deposits = [
@@ -133,31 +134,25 @@ export default function DepositsPage() {
   }
 
   return (
-    <div className="ml-64 flex-1 min-h-screen bg-gray-50">
-      {/* Fixed Header */}
-      <div className="sticky top-0 z-30 bg-white border-b border-gray-200">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <TrendingUp className="h-6 w-6 text-green-600" />
-              <h1 className="text-2xl font-semibold text-gray-900">Deposits</h1>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Button size="sm">
-                <Plus className="h-4 w-4 mr-2" />
-                New Deposit
-              </Button>
-              <Button variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
-                Export
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="flex-1 min-h-screen bg-white">
+     <TopNavigation
+        breadcrumbs={[
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Transactions", href: "/dashboard/deposits" },
+          { label: "Deposits" },
+        ]}
+        actions={
+          <>
+            <Button variant="outline" size="sm">
+              <Download className="h-4 w-4 mr-2" />
+              Export
+            </Button>
+          </>
+        }
+      />
 
       {/* Search and Filters */}
-      <div className="px-6 py-4 border-b border-gray-200">
+      <div className="px-6 py-4 pt-24">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />

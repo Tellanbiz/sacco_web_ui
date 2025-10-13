@@ -169,8 +169,8 @@ export default function AllTransactionsPage() {
     <div className="flex-1">
       <TopNavigation
         breadcrumbs={[
-          { label: "Dashboard", href: "/" },
-          { label: "Transactions", href: "/transactions" },
+          { label: "Dashboard", href: "/dashboard" },
+          { label: "Transactions", href: "/dashboard/transactions" },
           { label: "All Transactions" },
         ]}
         actions={
@@ -187,7 +187,7 @@ export default function AllTransactionsPage() {
         }
       />
 
-      <div className="max-w-7xl mx-auto p-4 pt-20">
+      <div className="px-8 py-4 pt-20">
         <DataTable
           data={transactions}
           columns={columns}

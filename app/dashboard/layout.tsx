@@ -1,6 +1,6 @@
 "use client";
 
-import { SaccoSidebar } from "@/components/sacco-sidebar";
+import { SaccoSidebar } from "@/components/navigation/sacco-sidebar";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;

@@ -1,10 +1,11 @@
 "use client";
 
-import type React from "react";
+import React from "react";
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -20,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface Column<T> {
   key: keyof T | string;
@@ -40,32 +41,39 @@ export interface FilterOption {
 interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
-  searchFields: (keyof T)[];
+  searchFields?: (keyof T)[];
   searchPlaceholder?: string;
   filters?: FilterOption[];
   emptyMessage?: string;
   className?: string;
   onRowClick?: (item: T) => void;
+  onFilterChange?: (key: string, value: string) => void;
+  loading?: boolean;
+  itemsPerPage?: number;
 }
 
 export function DataTable<T extends Record<string, any>>({
   data,
   columns,
-  searchFields,
+  searchFields = [],
   searchPlaceholder = "Search...",
   filters = [],
   emptyMessage = "No data found matching your criteria.",
   className = "",
   onRowClick,
+  onFilterChange,
+  loading = false,
+  itemsPerPage = 10,
 }: DataTableProps<T>) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterValues, setFilterValues] = useState<Record<string, string>>(
     filters.reduce((acc, filter) => ({ ...acc, [filter.key]: "all" }), {})
   );
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filteredData = data.filter((item) => {
     // Search filter
-    const matchesSearch = searchFields.some((field) => {
+    const matchesSearch = !searchTerm || searchFields.length === 0 || searchFields.some((field) => {
       const value = item[field];
       return (
         value &&
@@ -91,8 +99,20 @@ export function DataTable<T extends Record<string, any>>({
     return matchesSearch && matchesFilters;
   });
 
+  // Pagination logic
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedData = filteredData.slice(startIndex, endIndex);
+
+  // Reset to first page when filters change
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterValues]);
+
   const handleFilterChange = (filterKey: string, value: string) => {
     setFilterValues((prev) => ({ ...prev, [filterKey]: value }));
+    onFilterChange?.(filterKey, value);
   };
 
   const renderCellContent = (item: T, column: Column<T>) => {
@@ -157,7 +177,7 @@ export function DataTable<T extends Record<string, any>>({
               {columns.map((column, index) => (
                 <TableHead
                   key={index}
-                  className={`px-2 py-2 text-xs font-medium text-gray-700 uppercase tracking-wide ${
+                  className={`px-3 py-3 text-sm font-medium text-gray-700 uppercase tracking-wide ${
                     column.className || ""
                   }`}
                   style={{ width: column.width }}
@@ -168,7 +188,17 @@ export function DataTable<T extends Record<string, any>>({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredData.map((item, index) => (
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="text-center py-8">
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+                    <span className="ml-2 text-sm text-gray-600">Loading...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              paginatedData.map((item, index) => (
               <TableRow
                 key={index}
                 className={`hover:bg-gray-50 ${
@@ -179,7 +209,7 @@ export function DataTable<T extends Record<string, any>>({
                 {columns.map((column, colIndex) => (
                   <TableCell
                     key={colIndex}
-                    className={`px-2 py-2 text-xs text-gray-900 ${
+                    className={`px-3 py-3 text-sm text-gray-900 ${
                       column.className || ""
                     }`}
                     style={{ width: column.width }}
@@ -190,14 +220,76 @@ export function DataTable<T extends Record<string, any>>({
                   </TableCell>
                 ))}
               </TableRow>
-            ))}
+              ))
+            )}
           </TableBody>
         </Table>
       </div>
 
-      {filteredData.length === 0 && (
+      {filteredData.length === 0 && !loading && (
         <div className="text-center py-12 text-gray-500 text-sm">
           {emptyMessage}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {filteredData.length > 0 && (
+        <div className="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-200">
+          <div className="flex items-center text-sm text-gray-700">
+            <span>
+              Showing {startIndex + 1} to {Math.min(endIndex, filteredData.length)} of{" "}
+              {filteredData.length} results
+            </span>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              className="h-8 w-8 p-0"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            
+            <div className="flex items-center space-x-1">
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                let pageNum;
+                if (totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (currentPage <= 3) {
+                  pageNum = i + 1;
+                } else if (currentPage >= totalPages - 2) {
+                  pageNum = totalPages - 4 + i;
+                } else {
+                  pageNum = currentPage - 2 + i;
+                }
+                
+                return (
+                  <Button
+                    key={pageNum}
+                    variant={currentPage === pageNum ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className="h-8 w-8 p-0"
+                  >
+                    {pageNum}
+                  </Button>
+                );
+              })}
+            </div>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+              className="h-8 w-8 p-0"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       )}
     </div>

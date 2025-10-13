@@ -14,9 +14,9 @@ interface TopNavigationProps {
 
 export function TopNavigation({ breadcrumbs, actions }: TopNavigationProps) {
   return (
-    <div className="fixed top-0 left-64 right-0 bg-white border-b border-gray-200 z-30">
-      <div className="px-8 py-4">
-        <div className="flex items-center justify-between">
+    <div className="fixed top-0 left-64 right-0 bg-white border-b border-gray-200 z-30 h-16">
+      <div className="px-8 h-full">
+        <div className="flex items-center justify-between h-full">
           <Breadcrumb>
             <BreadcrumbList>
               {breadcrumbs.map((item, index) => (

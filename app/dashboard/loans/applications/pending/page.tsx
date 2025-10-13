@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Eye, Calendar, Banknote } from "lucide-react";
-import { TopNavigation } from "@/components/top-navigation";
 import {
   DataTable,
   type Column,
@@ -152,31 +151,8 @@ export default function PendingDisbursementPage() {
   ];
 
   return (
-    <div>
-      <TopNavigation
-        breadcrumbs={[
-          { label: "Dashboard", href: "/" },
-          { label: "Loans", href: "/loans" },
-          {
-            label: "Pending Disbursement",
-            href: "/loans/pending-disbursement",
-          },
-        ]}
-        actions={
-          <div className="flex items-center space-x-3">
-            <Button variant="outline" size="sm">
-              <Calendar className="h-4 w-4 mr-2" />
-              Disbursement Schedule
-            </Button>
-            <Button size="sm" className="bg-green-600 hover:bg-green-700">
-              <Banknote className="h-4 w-4 mr-2" />
-              Bulk Disburse
-            </Button>
-          </div>
-        }
-      />
-
-      <div className="max-w-7xl mx-auto p-6 pt-20">
+    <div className="px-8 py-4">
+      <div>
         <DataTable
           data={applications}
           columns={columns}

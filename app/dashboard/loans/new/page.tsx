@@ -137,7 +137,7 @@ export default function NewLoanApplicationPage() {
           title: "Success",
           description: "Loan application created successfully",
         });
-        router.push("/loans/applications");
+        router.push("/dashboard/loans/applications");
       } else {
         toast({
           title: "Error",
@@ -248,7 +248,7 @@ export default function NewLoanApplicationPage() {
         }
       />
 
-      <div className="max-w-7xl mx-auto p-6 pt-20">
+      <div className="px-8 py-4 pt-20">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Member Information */}
           <Card>

@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Eye, CheckCircle, XCircle, Plus } from "lucide-react";
-import { TopNavigation } from "@/components/top-navigation";
 import {
   DataTable,
   type Column,
@@ -102,10 +101,10 @@ export default function LoanApplicationsPage() {
       width: "150px",
       render: (application) => (
         <div>
-          <div className="font-medium text-xs">
+          <div className="font-medium text-sm">
             {application.member.full_name}
           </div>
-          <div className="text-xs text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             ID: {application.member.id}
           </div>
         </div>
@@ -122,7 +121,7 @@ export default function LoanApplicationsPage() {
       header: "Amount",
       width: "100px",
       render: (application) => (
-        <span className="font-medium text-xs">
+        <span className="font-medium text-sm">
           {formatCurrency(application.amount_requested)}
         </span>
       ),
@@ -149,43 +148,43 @@ export default function LoanApplicationsPage() {
       header: "Actions",
       width: "120px",
       render: (application) => (
-        <div className="flex items-center space-x-1">
+        <div className="flex items-center space-x-2">
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
+            className="h-8 w-8 p-0"
             onClick={(e) => {
               e.stopPropagation(); // Prevent row click when clicking action button
               router.push(`/loans/info/${application.id}`);
             }}
           >
-            <Eye className="h-3 w-3" />
+            <Eye className="h-4 w-4" />
           </Button>
           {application.status === "pending" && (
             <>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
+                className="h-8 w-8 p-0 text-green-600 hover:text-green-700"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleApprove(application);
                 }}
                 disabled={processing}
               >
-                <CheckCircle className="h-3 w-3" />
+                <CheckCircle className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
                 onClick={(e) => {
                   e.stopPropagation();
                   openRejectDialog(application);
                 }}
                 disabled={processing}
               >
-                <XCircle className="h-3 w-3" />
+                <XCircle className="h-4 w-4" />
               </Button>
             </>
           )}
@@ -311,26 +310,8 @@ export default function LoanApplicationsPage() {
   };
 
   return (
-    <div>
-      <TopNavigation
-        breadcrumbs={[
-          { label: "Dashboard", href: "/" },
-          { label: "Loans", href: "/loans" },
-          { label: "Applications", href: "/loans/applications" },
-        ]}
-        actions={
-          <Button
-            size="sm"
-            className="bg-gray-900 hover:bg-gray-800"
-            onClick={() => router.push("/loans/new")}
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            New Application
-          </Button>
-        }
-      />
-
-      <div className="max-w-7xl mx-auto p-6 pt-20">
+    <div className="px-8 py-4">
+      <div>
         <DataTable
           data={applications}
           columns={columns}
