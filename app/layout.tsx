@@ -1,16 +1,9 @@
 import type React from "react";
 import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
-import { ConditionalLayout } from "@/components/conditional-layout";
 import { Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
-
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  variable: "--font-ibm-plex-sans",
-  weight: ["300", "400", "500", "600", "700"],
-});
+import { ToastProviderWrapper } from "@/components/toast-provider";
 
 export const metadata: Metadata = {
   title: "Sacco Management System",
@@ -25,11 +18,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`font-sans ${ibmPlexSans.variable}`}>
-        <Suspense fallback={<div>Loading...</div>}>
-          <ConditionalLayout>{children}</ConditionalLayout>
-        </Suspense>
-        <Toaster />
+      <body>
+        <ToastProviderWrapper>
+          <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+          <Toaster />
+        </ToastProviderWrapper>
       </body>
     </html>
   );

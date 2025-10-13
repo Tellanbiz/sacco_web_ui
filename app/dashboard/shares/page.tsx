@@ -1,13 +1,26 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Search, Filter, Download, Plus } from "lucide-react"
-import { TopNavigation } from "@/components/top-navigation"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Search, Filter, Download, Plus } from "lucide-react";
+import { TopNavigation } from "@/components/top-navigation";
 
 // Mock data for shares
 const sharesData = [
@@ -66,33 +79,34 @@ const sharesData = [
     status: "Inactive",
     dividendEarned: 1250,
   },
-]
+];
 
 export default function SharesPage() {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [filterBy, setFilterBy] = useState("Name")
-  const [statusFilter, setStatusFilter] = useState("All")
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterBy, setFilterBy] = useState("Name");
+  const [statusFilter, setStatusFilter] = useState("All");
 
   const filteredShares = sharesData.filter((share) => {
     const matchesSearch =
       filterBy === "Name"
         ? share.memberName.toLowerCase().includes(searchTerm.toLowerCase())
         : filterBy === "Member ID"
-          ? share.memberId.toLowerCase().includes(searchTerm.toLowerCase())
-          : filterBy === "Share ID"
-            ? share.id.toLowerCase().includes(searchTerm.toLowerCase())
-            : share.memberName.toLowerCase().includes(searchTerm.toLowerCase())
+        ? share.memberId.toLowerCase().includes(searchTerm.toLowerCase())
+        : filterBy === "Share ID"
+        ? share.id.toLowerCase().includes(searchTerm.toLowerCase())
+        : share.memberName.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesStatus = statusFilter === "All" || share.status === statusFilter
+    const matchesStatus =
+      statusFilter === "All" || share.status === statusFilter;
 
-    return matchesSearch && matchesStatus
-  })
+    return matchesSearch && matchesStatus;
+  });
 
   const breadcrumbs = [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Savings & Shares", href: "/savings" },
     { label: "Share Capital" },
-  ]
+  ];
 
   const actions = (
     <div className="flex items-center space-x-3">
@@ -105,11 +119,11 @@ export default function SharesPage() {
         Add Shares
       </Button>
     </div>
-  )
+  );
 
   return (
     <div>
-      <TopNavigation title="Share Capital" breadcrumbs={breadcrumbs} actions={actions} />
+      <TopNavigation breadcrumbs={breadcrumbs} actions={actions} />
 
       <div className="max-w-7xl mx-auto p-4 pt-20">
         {/* Search and Filter Section */}
@@ -178,15 +192,23 @@ export default function SharesPage() {
                   <TableCell>{share.memberId}</TableCell>
                   <TableCell>{share.totalShares}</TableCell>
                   <TableCell>KSh {share.shareValue.toLocaleString()}</TableCell>
-                  <TableCell className="font-medium">KSh {share.shareBalance.toLocaleString()}</TableCell>
+                  <TableCell className="font-medium">
+                    KSh {share.shareBalance.toLocaleString()}
+                  </TableCell>
                   <TableCell className="text-green-600 font-medium">
                     KSh {share.dividendEarned.toLocaleString()}
                   </TableCell>
                   <TableCell>{share.lastTransaction}</TableCell>
                   <TableCell>
                     <Badge
-                      variant={share.status === "Active" ? "default" : "secondary"}
-                      className={share.status === "Active" ? "bg-green-100 text-green-800" : ""}
+                      variant={
+                        share.status === "Active" ? "default" : "secondary"
+                      }
+                      className={
+                        share.status === "Active"
+                          ? "bg-green-100 text-green-800"
+                          : ""
+                      }
                     >
                       {share.status}
                     </Badge>
@@ -213,5 +235,5 @@ export default function SharesPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
