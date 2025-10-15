@@ -125,7 +125,7 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
                       >
                         <Icon
                           className={cn(
-                            "h-6 w-6 mr-3 transition-all",
+                            "h-6 w-6 mr-1 transition-all",
                             isActive
                               ? "text-blue-600"
                               : "text-gray-500 group-hover:text-gray-700"
@@ -161,7 +161,7 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
                     >
                       <Icon
                         className={cn(
-                          "h-6 w-6 mr-3 transition-all",
+                          "h-12 w-12 mr-1 transition-all",
                           isParentActive
                             ? "text-blue-600"
                             : "text-gray-500 group-hover:text-gray-700"
