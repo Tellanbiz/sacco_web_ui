@@ -1,6 +1,5 @@
 import { clientV1 } from "@/lib/shared/client";
-import { AuthResult, User } from "./data";
-import { Account } from "../accounting/data";
+import { User } from "./data";
 
 export async function signInWithEmail(formData: FormData) {
     const res = await clientV1.post("/auth/email", {
@@ -18,4 +17,3 @@ export async function getAccount(token: string): Promise<User> {
     });
     return res.data;
 }
-

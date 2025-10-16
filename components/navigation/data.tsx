@@ -88,20 +88,12 @@ export const navigationItems: NavItem[] = [
     ],
   },
   {
-    title: "Automation Tools",
-    icon: Sparkles,
-    subItems: [
-      { title: "Workflows", href: "/dashboard/automation/workflows" },
-      { title: "Tasks", href: "/dashboard/automation/tasks" },
-      { title: "Notifications", href: "/dashboard/automation/notifications" },
-    ],
-  },
-  {
     title: "System Settings",
     icon: Settings,
     subItems: [
-      { title: "General Settings", href: "/dashboard/settings/general" },
-      { title: "Configuration", href: "/dashboard/settings/system" },
+      { title: "Adminstrators", href: "/dashboard/settings/adminstrators" },
+      { title: "Roles", href: "/dashboard/settings/roles" },
+      { title: "Audit Logs", href: "/dashboard/settings/audit" },
     ],
   },
   {

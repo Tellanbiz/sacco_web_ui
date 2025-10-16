@@ -1,7 +1,8 @@
 "use server"
 
-import { getMembers, createMember } from "./member_service";
+import { getMembers } from "./get";
 import { Member, MemberGetParams, CreateMemberParams } from "./data";
+import { createMember } from "./post";
 
 export async function getMembersAction(params: MemberGetParams = {}): Promise<Member[]> {
     return await getMembers( params);
