@@ -4,7 +4,8 @@ export interface CreateLoan {
     purpose: string;
     member_id: number;
     account_id: number;
-    guarantor_id: number[];
+    member_ids: number[];
+    no_of_approvals_required: number;
 }
 
 
@@ -22,10 +23,15 @@ export interface LoanType {
     default_interest_rate: number;
     max_term_months: number;
     created_at: string;
-
 }
 
-
+export interface CreateLoanType {
+    id: number | 0;
+    name: string;
+    description: string | null;
+    default_interest_rate: number;
+    max_term_months: number;
+}
 
 export interface LoanApplication {
     id: number;
@@ -40,5 +46,101 @@ export interface LoanApplication {
         id: number;
         name: string;
     };
-    applied_at: string; // ISO datetime string
+    applied_at: string;
+}
+
+export interface LoanPayment {
+    id: number;
+    due_date: string;
+    amount_due: number;
+    amount_paid: number;
+    status: "pending" | "paid" | "overdue";
+    member: {
+        id: number;
+        full_name: string;
+    };
+    loan_application: {
+        id: number;
+        purpose: string;
+    };
+}
+export interface LoanApplicationInfo {
+    id: number;
+    amount_requested: number;
+    purpose: string | null;
+    status: string;
+    requested_by: string;
+    applied_at: string;
+    disbursed_at: string | null;
+    created_at: string;
+    updated_at: string;
+    no_of_approvals_required: number;
+    member: {
+        id: number;
+        full_name: string;
+        phone_number: string | null;
+        email: string | null;
+        national_id: string | null;
+    };
+    loan_type: {
+        id: number;
+        name: string;
+        description: string | null;
+        default_interest_rate: number | null;
+        max_term_months: number | null;
+    };
+    account: {
+        id: number;
+        account_type_id: number;
+        status: string;
+    };
+    account_type: {
+        id: number;
+        name: string;
+        label: string;
+        description: string | null;
+    };
+    staff: {
+        id: number;
+        full_name: string;
+        email: string | null;
+        phone_number: string | null;
+    } | null;
+    disbursed_by: {
+        id: number;
+        full_name: string;
+        email: string | null;
+        phone_number: string | null;
+    } | null;
+    created_by: string;
+    guarantors: Array<{
+        id: number;
+        member_id: number;
+        full_name: string;
+        phone_number: string | null;
+        email: string | null;
+        national_id: string | null;
+    }> | null;
+    approvals: Array<{
+        id: number;
+        status: string;
+        noted: string | null;
+        created_at: string;
+        user: {
+            id: string;
+            full_name: string;
+            email: string | null;
+            phone_number: string | null;
+            picture: string;
+        };
+    }> | null;
+    loan_repayment: {
+        id: number;
+        due_date: string;
+        amount_due: number;
+        amount_paid: number | null;
+        status: string;
+        created_at: string;
+        updated_at: string;
+    } | null;
 }

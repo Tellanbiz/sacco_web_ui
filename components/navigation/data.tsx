@@ -47,12 +47,12 @@ export const navigationItems: NavItem[] = [
     ],
   },
   {
-    title: "Savings and Shares",
+    title: "Savings & Shares",
     icon: Wallet,
     subItems: [
-      { title: "Savings Accounts", href: "/dashboard/savings" },
-      { title: "Share Capital", href: "/dashboard/shares" },
-      { title: "Account Types", href: "/dashboard/savings/account-types" },
+      { title: "All Accounts", href: "/dashboard/accounts" },
+      { title: "Share Capital", href: "/dashboard/accounts/savings" },
+      { title: "Account Types", href: "/dashboard/accounts/account-types" },
     ],
   },
   {
@@ -62,8 +62,6 @@ export const navigationItems: NavItem[] = [
       { title: "New Loan", href: "/dashboard/loans/new" },
       { title: "Applications", href: "/dashboard/loans/applications" },
       { title: "Active Loans", href: "/dashboard/loans/active" },
-      { title: "Repayments", href: "/dashboard/loans/repayments" },
-      { title: "Defaulted Loans", href: "/dashboard/loans/defaulted" },
       { title: "Loan Types", href: "/dashboard/loans/loan-types" },
     ],
   },
@@ -72,8 +70,7 @@ export const navigationItems: NavItem[] = [
     icon: ArrowLeftRight,
     subItems: [
       { title: "All Transactions", href: "/dashboard/transactions" },
-      { title: "Deposits", href: "/dashboard/transactions/deposits" },
-      { title: "Transfers", href: "/dashboard/transactions/transfers" },
+
       { title: "Analytics", href: "/dashboard/transactions/analytics" },
     ],
   },

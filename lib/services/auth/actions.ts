@@ -3,7 +3,7 @@
 import { redirect, RedirectType } from "next/navigation";
 import { cookies } from "next/headers";
 import { signInWithEmail as signInService, getAccount } from "./service";
-import { AuthResult, User } from "./data";
+import { AuthResult } from "./data";
 
 export async function signInWithEmailAction(formData: FormData) {
     try {
@@ -96,22 +96,6 @@ export async function signOutAction() {
     }
 }
 
-export async function getCurrentUserAction(): Promise<User | null> {
-    try {
-        const cookieStore = await cookies();
-        const token = cookieStore.get("access_token")?.value;
-
-        if (!token) {
-            return null;
-        }
-
-        const user = await getAccount(token);
-        return user as User;
-    } catch (error) {
-        console.error("Get current user error:", error);
-        return null;
-    }
-}
 
 export async function checkAuthStatusAction(): Promise<boolean> {
     try {

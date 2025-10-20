@@ -1,7 +1,10 @@
 "use server"
 
 import { clientV1, getAccessToken } from "@/lib/shared/client";
-import { CreateMemberParams, Member, MemberGetParams } from "./data";
+import { Member, MemberGetParams } from "./data";
+import { Account } from "../accounting/data";
+import { Transaction } from "../transactions/models";
+import { LoanApplication } from "../loans/data";
 
 export async function getMembers(params: MemberGetParams): Promise<Member[]> {
     const res = await clientV1.get(`/members`, {
@@ -14,22 +17,32 @@ export async function getMembers(params: MemberGetParams): Promise<Member[]> {
 }
 
 
-export async function getMemberTransactions(memberID: number){
-    const res = await clientV1.get(`/transactions/${memberID}`, {
+
+export async function getMemberTransactions(memberID: number): Promise<Transaction[]> {
+    const res = await clientV1.get<Transaction[]>(`/transactions/${memberID}`, {
         headers: {
             Authorization: `Bearer ${await getAccessToken()}`,
         },
     });
-    return res.data as Member[];
+    return res.data;
 }
 
 
-export async function getLoanApplicatopms(memberID: number){
-    const res = await clientV1.get(`/loans/applications/${memberID}`, {
+export async function getLoanApplications(memberID: number): Promise<LoanApplication[]> {
+    const res = await clientV1.get<LoanApplication[]>(`/loans/applications/${memberID}`, {
         headers: {
             Authorization: `Bearer ${await getAccessToken()}`,
         },
     });
-    return res.data as Member[];
+    return res.data;
 }
 
+
+export async function getMemberAccounts(memberID: number): Promise<Account[]> {
+    const res = await clientV1.get<Account[]>(`/members/accounts/${memberID}`, {
+        headers: {
+            Authorization: `Bearer ${await getAccessToken()}`,
+        },
+    });
+    return res.data;
+}

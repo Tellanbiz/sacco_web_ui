@@ -1,26 +1,15 @@
-// API Response structure
-export interface TransactionApiResponse {
+export interface Transaction {
   id: number;
-  transaction_type: string;
+  transaction_type: 'deposit' | 'withdrawal' | 'interest' | 'fee' | 'loan_disbursement' | 'loan_repayment' | 'transfer_out' | 'transfer_in' | 'dividend' | 'adjustment';
   amount: number;
   initiator: string;
+  created_at: string; // ISO datetime string
   member: {
     id: number;
     full_name: string;
   };
   account: {
     id: number;
+    name?: string;
   };
-}
-
-// UI Display structure
-export interface Transaction {
-  id: string;
-  date: string;
-  time: string;
-  member: string;
-  memberId: string;
-  type: string;
-  amount: number;
-  reference: string;
 }

@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,33 +14,71 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Save, User, Mail, Upload, ImageIcon } from "lucide-react";
+import { Save, User, Mail } from "lucide-react";
 import { TopNavigation } from "@/components/top-navigation";
-import Link from "next/link";
 import { createMemberAction } from "@/lib/services/members/actions";
 import { CreateMemberParams } from "@/lib/services/members/data";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/ui/use-toast";
 
 export default function NewMemberPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const defaultFormState = useMemo(
+    () => ({
+      firstName: "",
+      middleName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      idNumber: "",
+      dateOfBirth: "",
+      gender: "",
+    }),
+    []
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    firstName: "",
-    middleName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    idNumber: "",
-    dateOfBirth: "",
-    gender: "",
-  });
+  const [formData, setFormData] = useState(defaultFormState);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateForm = () => {
+    const nextErrors: Record<string, string> = {};
+
+    if (!formData.firstName.trim()) nextErrors.firstName = "First name is required";
+    if (!formData.lastName.trim()) nextErrors.lastName = "Last name is required";
+    if (!formData.idNumber.trim()) nextErrors.idNumber = "ID number is required";
+    if (!formData.gender) nextErrors.gender = "Please select a gender";
+    if (!formData.email.trim()) {
+      nextErrors.email = "Email address is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      nextErrors.email = "Enter a valid email address";
+    }
+
+    if (!formData.phone.trim()) {
+      nextErrors.phone = "Phone number is required";
+    } else if (!/^\+?[0-9\s-]{9,15}$/.test(formData.phone)) {
+      nextErrors.phone = "Enter a valid phone number";
+    }
+
+    if (!formData.dateOfBirth) nextErrors.dateOfBirth = "Date of birth is required";
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateForm()) return;
     setIsSubmitting(true);
 
     try {
@@ -58,12 +96,25 @@ export default function NewMemberPage() {
       const success = await createMemberAction(memberData);
 
       if (success) {
-        router.push("/members");
+        toast({
+          title: "Member created",
+          description: "The new member has been registered successfully.",
+        });
+        setFormData(defaultFormState);
+        router.push("/dashboard/members");
       } else {
-        console.error("Failed to create member");
+        toast({
+          title: "Unable to create member",
+          description: "Please try again in a moment.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
-      console.error("Error creating member:", error);
+      toast({
+        title: "Something went wrong",
+        description: "We were unable to create the member. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -75,130 +126,59 @@ export default function NewMemberPage() {
     { label: "Add New Member" },
   ];
 
-  const actions = (
-    <div className="flex items-center space-x-3">
-      <Link href="/members">
-        <Button variant="outline" size="sm">
-          Cancel
-        </Button>
-      </Link>
-      <Button
-        type="submit"
-        form="member-form"
-        size="sm"
-        disabled={isSubmitting}
-      >
-        <Save className="mr-2 h-4 w-4" />
-        {isSubmitting ? "Saving..." : "Save Member"}
-      </Button>
-    </div>
-  );
-
   return (
-    <div>
-      <TopNavigation breadcrumbs={breadcrumbs} actions={actions} />
+    <div className="min-h-screen bg-gray-50">
+      {/* Top Navigation */}
+      <TopNavigation
+        breadcrumbs={breadcrumbs}
+        actions={<></>}
+      />
 
-      <div className="max-w-4xl mx-auto p-6 pt-20">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Add New Member</h1>
-          <p className="text-gray-600 mt-1">
-            Register a new member to your SACCO
-          </p>
-        </div>
-
-        <form id="member-form" onSubmit={handleSubmit} className="space-y-6">
-          {/* Document Upload Section - Temporarily Hidden */}
-          {/* 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <ImageIcon className="mr-2 h-5 w-5" />
-                Document Upload
-              </CardTitle>
-              <p className="text-sm text-gray-600 mt-2">
-                Upload clear, high-quality images of required documents. Ensure all text is readable and photos are
-                well-lit.
+      {/* Action Bar */}
+      <div className="bg-white border-b shadow-sm mt-4 sm:mt-18">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-lg md:text-xl font-semibold text-gray-900 truncate">
+                Register New Member
+              </h1>
+              <p className="text-xs text-muted-foreground mt-1">
+                Fill in the details below to register a new member
               </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-6 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label htmlFor="passportPhoto">Passport Photo *</Label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-gray-400 transition-colors">
-                    <input
-                      id="passportPhoto"
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleFileChange("passportPhoto", e.target.files?.[0] || null)}
-                      className="hidden"
-                      required
-                    />
-                    <label htmlFor="passportPhoto" className="cursor-pointer">
-                      <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                      <p className="text-sm text-gray-600">
-                        {formData.passportPhoto ? formData.passportPhoto.name : "Click to upload passport photo"}
-                      </p>
-                    </label>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="idFrontPhoto">ID Front *</Label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-gray-400 transition-colors">
-                    <input
-                      id="idFrontPhoto"
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleFileChange("idFrontPhoto", e.target.files?.[0] || null)}
-                      className="hidden"
-                      required
-                    />
-                    <label htmlFor="idFrontPhoto" className="cursor-pointer">
-                      <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                      <p className="text-sm text-gray-600">
-                        {formData.idFrontPhoto ? formData.idFrontPhoto.name : "Click to upload ID front"}
-                      </p>
-                    </label>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="idBackPhoto">ID Back *</Label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-gray-400 transition-colors">
-                    <input
-                      id="idBackPhoto"
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleFileChange("idBackPhoto", e.target.files?.[0] || null)}
-                      className="hidden"
-                      required
-                    />
-                    <label htmlFor="idBackPhoto" className="cursor-pointer">
-                      <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                      <p className="text-sm text-gray-600">
-                        {formData.idBackPhoto ? formData.idBackPhoto.name : "Click to upload ID back"}
-                      </p>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          */}
+            </div>
+            <div className="flex gap-2 md:gap-3 flex-shrink-0 w-full md:w-auto">
+              <Button
+                type="submit"
+                form="member-form"
+                size="sm"
+                disabled={isSubmitting}
+                className="flex-1 md:flex-none whitespace-nowrap w-full md:w-auto"
+              >
+                {isSubmitting ? "Registering..." : "Register Member"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          <Card>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-16 sm:pb-20">
+        <form id="member-form" onSubmit={handleSubmit} className="space-y-6">
+          {/* Personal Information */}
+          <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <User className="mr-2 h-5 w-5" />
+              <CardTitle className="text-base font-medium">
                 Personal Information
               </CardTitle>
-              <p className="text-sm text-gray-600 mt-2">
-                Enter the member's full legal name as it appears on their ID
-                document. ID number must match the uploaded ID photos.
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Enter the member's full legal name and identification details
               </p>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-3">
+            <CardContent className="space-y-6">
+              <div className="grid gap-4 md:grid-cols-3">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name *</Label>
+                  <Label htmlFor="firstName" className="text-sm font-medium">
+                    First Name *
+                  </Label>
                   <Input
                     id="firstName"
                     value={formData.firstName}
@@ -206,20 +186,37 @@ export default function NewMemberPage() {
                       handleInputChange("firstName", e.target.value)
                     }
                     required
+                    placeholder="John"
+                    autoComplete="given-name"
+                    className="h-11"
+                    aria-invalid={Boolean(errors.firstName)}
+                    aria-describedby={errors.firstName ? "firstName-error" : undefined}
                   />
+                  {errors.firstName && (
+                    <p id="firstName-error" className="text-sm text-red-500">
+                      {errors.firstName}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="middleName">Middle Name</Label>
+                  <Label htmlFor="middleName" className="text-sm font-medium">
+                    Middle Name
+                  </Label>
                   <Input
                     id="middleName"
                     value={formData.middleName}
                     onChange={(e) =>
                       handleInputChange("middleName", e.target.value)
                     }
+                    placeholder="K"
+                    autoComplete="additional-name"
+                    className="h-11"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Label htmlFor="lastName" className="text-sm font-medium">
+                    Last Name *
+                  </Label>
                   <Input
                     id="lastName"
                     value={formData.lastName}
@@ -227,25 +224,47 @@ export default function NewMemberPage() {
                       handleInputChange("lastName", e.target.value)
                     }
                     required
+                    placeholder="Doe"
+                    autoComplete="family-name"
+                    className="h-11"
+                    aria-invalid={Boolean(errors.lastName)}
+                    aria-describedby={errors.lastName ? "lastName-error" : undefined}
                   />
+                  {errors.lastName && (
+                    <p id="lastName-error" className="text-sm text-red-500">
+                      {errors.lastName}
+                    </p>
+                  )}
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="idNumber">ID Number *</Label>
-                <Input
-                  id="idNumber"
-                  value={formData.idNumber}
-                  onChange={(e) =>
-                    handleInputChange("idNumber", e.target.value)
-                  }
-                  required
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-3">
                 <div className="space-y-2">
-                  <Label htmlFor="dateOfBirth">Date of Birth *</Label>
+                  <Label htmlFor="idNumber" className="text-sm font-medium">
+                    ID Number *
+                  </Label>
+                  <Input
+                    id="idNumber"
+                    value={formData.idNumber}
+                    onChange={(e) =>
+                      handleInputChange("idNumber", e.target.value)
+                    }
+                    required
+                    placeholder="12345678"
+                    className="h-11"
+                    aria-invalid={Boolean(errors.idNumber)}
+                    aria-describedby={errors.idNumber ? "idNumber-error" : undefined}
+                  />
+                  {errors.idNumber && (
+                    <p id="idNumber-error" className="text-sm text-red-500">
+                      {errors.idNumber}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="dateOfBirth" className="text-sm font-medium">
+                    Date of Birth *
+                  </Label>
                   <Input
                     id="dateOfBirth"
                     type="date"
@@ -254,17 +273,28 @@ export default function NewMemberPage() {
                       handleInputChange("dateOfBirth", e.target.value)
                     }
                     required
+                    className="h-11"
+                    aria-invalid={Boolean(errors.dateOfBirth)}
+                    aria-describedby={errors.dateOfBirth ? "dateOfBirth-error" : undefined}
                   />
+                  {errors.dateOfBirth && (
+                    <p id="dateOfBirth-error" className="text-sm text-red-500">
+                      {errors.dateOfBirth}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="gender">Gender *</Label>
+                  <Label htmlFor="gender" className="text-sm font-medium">
+                    Gender *
+                  </Label>
                   <Select
                     value={formData.gender}
                     onValueChange={(value) =>
                       handleInputChange("gender", value)
                     }
+                    required
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="h-11">
                       <SelectValue placeholder="Select gender" />
                     </SelectTrigger>
                     <SelectContent>
@@ -273,44 +303,71 @@ export default function NewMemberPage() {
                       <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
+                  {errors.gender && (
+                    <p className="text-sm text-red-500">{errors.gender}</p>
+                  )}
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          {/* Contact Information */}
+          <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <Mail className="mr-2 h-5 w-5" />
+              <CardTitle className="text-base font-medium">
                 Contact Information
               </CardTitle>
-              <p className="text-sm text-gray-600 mt-2">
-                Provide valid contact details for member communication. Email
-                will be used for account notifications and phone for SMS alerts.
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Provide valid contact details for member communication
               </p>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address *</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => handleInputChange("email", e.target.value)}
-                  required
-                />
-              </div>
+            <CardContent className="space-y-6">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-sm font-medium">
+                    Email Address *
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange("email", e.target.value)}
+                    required
+                    placeholder="john.doe@example.com"
+                    autoComplete="email"
+                    className="h-11"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "email-error" : undefined}
+                  />
+                  {errors.email && (
+                    <p id="email-error" className="text-sm text-red-500">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number *</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) => handleInputChange("phone", e.target.value)}
-                  placeholder="+254 712 345 678"
-                  required
-                />
+                <div className="space-y-2">
+                  <Label htmlFor="phone" className="text-sm font-medium">
+                    Phone Number *
+                  </Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                    placeholder="+254 712 345 678"
+                    required
+                    autoComplete="tel"
+                    className="h-11"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? "phone-error" : undefined}
+                  />
+                  {errors.phone && (
+                    <p id="phone-error" className="text-sm text-red-500">
+                      {errors.phone}
+                    </p>
+                  )}
+                </div>
               </div>
             </CardContent>
           </Card>

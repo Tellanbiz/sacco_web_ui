@@ -1,5 +1,6 @@
 import { clientV1, getAccessToken } from "@/lib/shared/client";
 import { Account, AccountType } from "./data";
+import { LoanApplication } from "../loans/data";
 
 export async function getMemberAccounts(): Promise<Account[]> {
     const res = await clientV1.get(`/members/accounts`, {
@@ -26,4 +27,12 @@ export async function getAccountTypes(): Promise<AccountType[]> {
         },
     });
     return res.data as AccountType[];
+}
+export async function getLoanApplicationsByAccountID(account_id: number, status: 'none' | 'pending' | 'approved' | 'rejected' | 'cancelled' | 'disbursed'): Promise<LoanApplication[]> {
+    const res = await clientV1.get<LoanApplication[]>(`/loans/applications/accounts/${account_id}?status=${status}`, {
+        headers: {
+            Authorization: `Bearer ${await getAccessToken()}`,
+        },
+    });
+    return res.data;
 }

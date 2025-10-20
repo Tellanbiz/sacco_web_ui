@@ -1,7 +1,7 @@
 "use server"
 
-import { getLoanTypes, createLoan, getLoanApplications, approveLoan, rejectLoan, disburseLoan } from "./service";
-import { LoanType, CreateLoan, LoanApplication, LoanApplicationUpdateParams } from "./data";
+import { getLoanTypes, createLoan, getLoanApplications, approveLoan, rejectLoan, disburseLoan, getLoanApplicationInfo } from "./service";
+import { LoanType, CreateLoan, LoanApplication, LoanApplicationUpdateParams, LoanApplicationInfo } from "./data";
 
 export async function getLoanTypesAction(): Promise<LoanType[]> {
     return await getLoanTypes();
@@ -37,4 +37,8 @@ export async function disburseLoanAction(loanApplicationId: number): Promise<boo
         reason_of_rejection: "", // Not needed for disbursement
     };
     return await disburseLoan(params);
+}
+
+export async function getLoanApplicationInfoAction(id: number): Promise<LoanApplicationInfo> {
+    return await getLoanApplicationInfo(id);
 }

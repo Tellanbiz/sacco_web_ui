@@ -1,16 +1,21 @@
-"use client";
-
-import { SaccoSidebar } from "@/components/navigation/sacco-sidebar";
+import { DashboardResponsiveLayout } from "@/components/navigation/dashboard-responsive-layout";
+import { getAccount } from "@/lib/services/auth/service";
+import { redirect } from "next/navigation";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-export default function DashboardLayout({ children }: DashboardLayoutProps) {
+export default async function DashboardLayout({
+  children,
+}: DashboardLayoutProps) {
+  const user = await getAccount();
+
+  if (!user) {
+    redirect("/");
+  }
+
   return (
-    <>
-      <SaccoSidebar />
-      <main className="ml-64 min-h-screen bg-white">{children}</main>
-    </>
+    <DashboardResponsiveLayout user={user}>{children}</DashboardResponsiveLayout>
   );
 }

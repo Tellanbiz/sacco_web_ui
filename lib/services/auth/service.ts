@@ -1,5 +1,8 @@
-import { clientV1 } from "@/lib/shared/client";
+"use server"
+
+import { clientV1, getAccessToken } from "@/lib/shared/client";
 import { User } from "./data";
+import { cache } from "react";
 
 export async function signInWithEmail(formData: FormData) {
     const res = await clientV1.post("/auth/email", {
@@ -9,11 +12,20 @@ export async function signInWithEmail(formData: FormData) {
     return res;
 }
 
-export async function getAccount(token: string): Promise<User> {
-    const res = await clientV1.get<User>("/account/my", {
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-    });
-    return res.data;
-}
+export const getAccount = cache(async (): Promise<User | null> => {
+    try {
+        const res = await clientV1.get<User>("/account/my", {
+            headers: {
+                Authorization: `Bearer ${await getAccessToken()}`,
+            },
+        });
+
+        if (res.status === 200) {
+            return res.data;
+        }
+
+        return null;
+    } catch (error) {
+        return null;
+    }
+});

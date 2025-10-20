@@ -8,16 +8,24 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
-import { Bell, Building2, ChevronDown, LogOut, Search, User } from "lucide-react";
+import {
+  Bell,
+  Building2,
+  ChevronDown,
+  LogOut,
+  Search,
+  User as UserIcon,
+} from "lucide-react";
 import { navigationItems } from "./data";
-
-
+import { User } from "@/lib/services/auth/data";
+import { signOutAction } from "@/lib/services/auth/actions";
 
 interface SaccoSidebarProps {
   className?: string;
+  user: User;
 }
 
-export function SaccoSidebar({ className }: SaccoSidebarProps) {
+export function SaccoSidebar({ className, user }: SaccoSidebarProps) {
   const [activeItem, setActiveItem] = useState("Dashboard");
   const [expandedItems, setExpandedItems] = useState<string[]>([]); // Start collapsed
   const [searchQuery, setSearchQuery] = useState("");
@@ -35,11 +43,11 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
   // Auto-expand parent items when their sub-items are active
   useEffect(() => {
     const activeParentTitles: string[] = [];
-    
+
     navigationItems.forEach((item) => {
       if (item.subItems) {
         const hasActiveSubItem = item.subItems.some(
-          (sub) => pathname === sub.href
+          (sub) => pathname === sub.href || pathname.startsWith(sub.href + '/')
         );
         if (hasActiveSubItem) {
           activeParentTitles.push(item.title);
@@ -74,26 +82,17 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
       )}
     >
       {/* Header */}
-      <div className="px-4 py-4 items-center border-b border-gray-200 flex-shrink-0 bg-white">
-       
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg ring-2 ring-blue-500/20">
-              <Building2 className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="font-bold text-gray-900 text-base tracking-tight">
-                SACCO Manager
-              </h1>
-              <p className="text-xs text-gray-500 font-medium">
-                Financial Hub
-              </p>
-            </div>
+      <div className="px-4 pt-4 items-center flex-shrink-0 bg-white">
+        <div className="flex items-center space-x-3 pt-4 pb-2 px-2">
+          <Building2 className="w-6 h-6 text-blue-600" />
+
+          <div>
+            <h1 className="font-bold text-gray-900 text-base tracking-tight">
+              Sacco Manager
+            </h1>
+            <p className="text-xs text-gray-500 font-medium">Financial Hub</p>
           </div>
-
         </div>
-
-      
       </div>
 
       {/* Navigation */}
@@ -102,11 +101,11 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
           <nav className="px-3 space-y-1">
             {filteredItems.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href;
+              const isActive = item.href ? (pathname === item.href || pathname.startsWith(item.href + '/')) : false;
               const isExpanded = expandedItems.includes(item.title);
               const hasSubItems = item.subItems && item.subItems.length > 0;
               const hasActiveSubItem = item.subItems?.some(
-                (sub) => pathname === sub.href
+                (sub) => pathname === sub.href || pathname.startsWith(sub.href + '/')
               );
               // Parent item is considered active if it has an active sub-item
               const isParentActive = hasActiveSubItem;
@@ -119,7 +118,7 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
                         variant="ghost"
                         onClick={() => setActiveItem(item.title)}
                         className={cn(
-                          "w-full justify-start h-10 px-3 mb-1 text-gray-700 hover:bg-gray-100 hover:text-gray-900 font-medium text-sm rounded-lg transition-all group",
+                          "w-full justify-start h-9 px-3 mb-1 text-gray-700 hover:bg-gray-100 hover:text-gray-900 font-medium text-sm rounded-lg transition-all group",
                           isActive && "bg-blue-50 text-blue-700 border-blue-500"
                         )}
                       >
@@ -154,7 +153,7 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
                         }
                       }}
                       className={cn(
-                        "w-full justify-start h-10 px-3 mb-1 text-gray-700 hover:bg-gray-100 hover:text-gray-900 font-medium text-sm rounded-lg transition-all group",
+                        "w-full justify-start h-9 px-3 mb-1 text-gray-700 hover:bg-gray-100 hover:text-gray-900 font-medium text-sm rounded-lg transition-all group",
                         isParentActive &&
                           "bg-blue-50 text-blue-700 border-blue-500"
                       )}
@@ -187,7 +186,7 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
                             variant="ghost"
                             className={cn(
                               "w-full justify-start h-9 pl-3 pr-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium text-sm rounded-lg transition-all group",
-                              pathname === subItem.href &&
+                              (pathname === subItem.href || pathname.startsWith(subItem.href + '/')) &&
                                 "text-blue-600 bg-blue-50 hover:text-blue-700"
                             )}
                           >
@@ -212,16 +211,16 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
           <div className="flex items-center space-x-3 group">
             <div className="relative">
               <div className="w-12 h-12 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg ring-2 ring-blue-500/20 transition-all group-hover:ring-blue-500/40">
-                <User className="h-6 w-6 text-white" />
+                <UserIcon className="h-6 w-6 text-white" />
               </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full animate-pulse"></div>
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-gray-900 truncate">
-                John Doe
+                {user.full_name}
               </div>
               <div className="text-xs text-gray-500 font-medium truncate">
-                System Administrator
+                {user.role}
               </div>
             </div>
             <Button
@@ -229,6 +228,9 @@ export function SaccoSidebar({ className }: SaccoSidebarProps) {
               size="sm"
               className="h-8 w-8 p-0 hover:bg-gray-100 text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
               title="Logout"
+              onClick={async () => {
+                await signOutAction();
+              }}
             >
               <LogOut className="h-5 w-5" />
             </Button>

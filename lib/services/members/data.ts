@@ -27,3 +27,17 @@ export interface MemberGetParams {
     email?: string;
     full_name?: string;
 }
+
+export interface MemberReport {
+    total_members: number;
+    new_members_this_month: number;
+    new_members_last_month: number;
+    percentage_change_from_last_month: number;
+    male_count: number;
+    female_count: number;
+}
+
+export interface MonthlyMembersStat {
+    month: string;  // e.g. "JAN", "FEB", "MAR"
+    members: number; // number of members for that month
+}
