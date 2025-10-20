@@ -13,3 +13,37 @@ export interface Transaction {
     name?: string;
   };
 }
+
+
+export interface TransactionAnalyticsParams {
+  start_date: string;
+  end_date: string;
+  transaction_type?: string;
+}
+
+export interface MonthlyVolume {
+  month: string;
+  transaction_type: string;
+  transaction_count: number;
+  total_volume: string;
+}
+
+export interface TypeDistribution {
+  transaction_type: string;
+  transaction_count: number;
+  total_volume: string;
+}
+
+export interface DailyPattern {
+  day_of_week: number;
+  transaction_count: number;
+  total_volume: string;
+}
+
+export interface SummaryMetrics {
+  total_transactions: number;
+  completed_transactions: number;
+  total_volume: string;
+  average_amount: string;
+  success_rate: number;
+}
