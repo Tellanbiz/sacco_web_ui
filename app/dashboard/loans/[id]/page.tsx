@@ -306,8 +306,22 @@ export default function Page() {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground">Amount Requested</p>
+                  <p className="text-xs font-medium text-muted-foreground">Principal Amount</p>
                   <p className="text-xl font-semibold mt-1">{formatCurrency(loan.amount_requested)}</p>
+                </div>
+                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                  <DollarSign className="h-5 w-5 text-blue-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border border-gray-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Total Amount (+ Interest)</p>
+                  <p className="text-xl font-semibold mt-1 text-green-600">{formatCurrency(loan.amount)}</p>
                 </div>
                 <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
                   <DollarSign className="h-5 w-5 text-green-600" />
@@ -324,9 +338,12 @@ export default function Page() {
                   <p className="text-xl font-semibold mt-1">
                     {loan.loan_type.default_interest_rate ? `${loan.loan_type.default_interest_rate}%` : "N/A"}
                   </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {loan.loan_type.interest_cycle === "monthly" ? "Monthly" : "Annual"}
+                  </p>
                 </div>
-                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                  <Percent className="h-5 w-5 text-blue-600" />
+                <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                  <Percent className="h-5 w-5 text-orange-600" />
                 </div>
               </div>
             </CardContent>
@@ -424,8 +441,18 @@ export default function Page() {
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-muted-foreground">Amount Requested</p>
+                    <p className="text-xs font-medium text-muted-foreground">Principal Amount</p>
                     <p className="text-sm font-semibold mt-1">{formatCurrency(loan.amount_requested)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">Total Amount (with Interest)</p>
+                    <p className="text-sm font-semibold text-green-600 mt-1">{formatCurrency(loan.amount)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">Interest</p>
+                    <p className="text-sm font-semibold text-orange-600 mt-1">
+                      {formatCurrency(loan.amount - loan.amount_requested)}
+                    </p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-muted-foreground">Application Date</p>

@@ -23,6 +23,7 @@ export interface LoanType {
     default_interest_rate: number;
     max_term_months: number;
     created_at: string;
+    interest_cycle: "monthly" | "yearly";
 }
 
 export interface CreateLoanType {
@@ -31,11 +32,13 @@ export interface CreateLoanType {
     description: string | null;
     default_interest_rate: number;
     max_term_months: number;
+    interest_cycle: "monthly" | "yearly";
 }
 
 export interface LoanApplication {
     id: number;
     amount_requested: number;
+    amount: number;
     purpose: string;
     status: string;
     member: {
@@ -66,6 +69,7 @@ export interface LoanPayment {
 }
 export interface LoanApplicationInfo {
     id: number;
+    amount: number;
     amount_requested: number;
     purpose: string | null;
     status: string;
@@ -88,6 +92,7 @@ export interface LoanApplicationInfo {
         description: string | null;
         default_interest_rate: number | null;
         max_term_months: number | null;
+        interest_cycle: "monthly" | "yearly";
     };
     account: {
         id: number;

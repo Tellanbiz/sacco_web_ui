@@ -14,6 +14,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { submitLoanType } from "@/lib/services/loans/service";
@@ -24,14 +31,23 @@ interface AddLoanTypeDialogProps {
   loanTypeToEdit?: LoanType | null;
 }
 
+interface LoanTypeFormData {
+  name: string;
+  description: string;
+  default_interest_rate: string;
+  max_term_months: string;
+  interest_cycle: "monthly" | "yearly";
+}
+
 export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLoanTypeDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LoanTypeFormData>({
     name: "",
     description: "",
     default_interest_rate: "",
     max_term_months: "",
+    interest_cycle: "yearly",
   });
 
   const isEditing = !!loanTypeToEdit;
@@ -43,6 +59,7 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
         description: loanTypeToEdit.description || "",
         default_interest_rate: loanTypeToEdit.default_interest_rate.toString(),
         max_term_months: loanTypeToEdit.max_term_months.toString(),
+        interest_cycle: loanTypeToEdit.interest_cycle || "yearly",
       });
       setIsOpen(true);
     } else {
@@ -51,6 +68,7 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
         description: "",
         default_interest_rate: "",
         max_term_months: "",
+        interest_cycle: "yearly",
       });
     }
   }, [loanTypeToEdit]);
@@ -101,6 +119,7 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
         description: formData.description.trim() || null,
         default_interest_rate: Number.parseFloat(formData.default_interest_rate),
         max_term_months: Number.parseInt(formData.max_term_months),
+        interest_cycle: formData.interest_cycle,
       };
 
       const success = await submitLoanType(loanTypeData);
@@ -115,6 +134,7 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
           description: "",
           default_interest_rate: "",
           max_term_months: "",
+          interest_cycle: "yearly",
         });
         setIsOpen(false);
         onLoanTypeSubmitted?.();
@@ -182,6 +202,29 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
                 disabled={isSubmitting}
               />
             </div>
+            <div className="grid gap-2">
+              <Label htmlFor="interest_cycle">Interest Cycle *</Label>
+              <Select
+                value={formData.interest_cycle}
+                onValueChange={(value: "monthly" | "yearly") =>
+                  setFormData({ ...formData, interest_cycle: value })
+                }
+                disabled={isSubmitting}
+              >
+                <SelectTrigger id="interest_cycle">
+                  <SelectValue placeholder="Select interest cycle" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="yearly">Yearly (Annual)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {formData.interest_cycle === "monthly"
+                  ? "Interest is calculated per month"
+                  : "Interest is calculated per year (APR)"}
+              </p>
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="interest_rate">
@@ -204,6 +247,11 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
                   required
                   disabled={isSubmitting}
                 />
+                <p className="text-xs text-muted-foreground">
+                  {formData.interest_cycle === "monthly"
+                    ? "Rate applied per month"
+                    : "Annual Percentage Rate (APR)"}
+                </p>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="max_term">Max Term (Months) *</Label>

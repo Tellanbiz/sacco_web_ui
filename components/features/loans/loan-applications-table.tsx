@@ -109,12 +109,24 @@ export default function LoanApplicationsTable({
     },
     {
       key: "amount_requested",
-      header: "Amount",
+      header: "Amout Requested",
       width: "90px",
       render: (application) => (
         <span className="font-medium text-sm">
           {formatCurrency(application.amount_requested)}
         </span>
+      ),
+    },
+    {
+      key: "amount",
+      header: "Total Amount",
+      width: "100px",
+      render: (application) => (
+        <div className="flex flex-col">
+          <span className="font-medium text-sm">
+          {formatCurrency(application.amount)}
+        </span>
+        </div>
       ),
     },
     {

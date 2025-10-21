@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Search } from "lucide-react";
 import { MemberSearchSidebar } from "@/components/features/loans/member-search-sidebar";
-import { LoanTypeSearchDialog } from "../components/loan-type-search-dialog";
+import { LoanTypeSearchSidebar } from "@/components/features/loan-types/loan-type-search-sidebar";
 import { createLoanAction } from "@/lib/services/loans/actions";
 import { getMemberAccountsByIdAction } from "@/lib/services/accounting/actions";
 import { Account } from "@/lib/services/accounting/data";
@@ -41,6 +41,7 @@ interface LoanType {
   name: string;
   description: string | null;
   default_interest_rate: number;
+  interest_cycle: "monthly" | "yearly";
   max_term_months: number;
   created_at: string;
 }
@@ -76,6 +77,7 @@ export default function NewLoanApplicationPage() {
     null
   );
   const [totalAmount, setTotalAmount] = useState<number | null>(null);
+  const [totalInterest, setTotalInterest] = useState<number | null>(null);
   const [selectedLoanType, setSelectedLoanType] = useState<LoanType | null>(
     null
   );
@@ -86,19 +88,31 @@ export default function NewLoanApplicationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const calculatePayments = () => {
-    const amount = Number.parseFloat(formData.requestedAmount);
+    const principal = Number.parseFloat(formData.requestedAmount);
     const months = Number.parseInt(formData.repaymentPeriod);
 
-    if (amount && months && selectedLoanType) {
-      const monthlyRate = selectedLoanType.default_interest_rate / 100 / 12;
-      const monthlyPayment =
-        (amount * monthlyRate * Math.pow(1 + monthlyRate, months)) /
-        (Math.pow(1 + monthlyRate, months) - 1);
-
-      const totalAmountToPay = monthlyPayment * months;
+    if (principal && months && selectedLoanType) {
+      const rate = selectedLoanType.default_interest_rate / 100;
+      let interest = 0;
+      
+      // Calculate interest based on the interest cycle
+      if (selectedLoanType.interest_cycle === "monthly") {
+        // Monthly interest: Interest = Principal × Monthly Rate × Number of Months
+        interest = principal * rate * months;
+      } else {
+        // Yearly interest: Interest = Principal × Annual Rate × Time (in years)
+        const periodInYears = months / 12;
+        interest = principal * rate * periodInYears;
+      }
+      
+      const totalAmountToPay = principal + interest;
+      
+      // Calculate monthly payment (principal + interest divided by months)
+      const monthlyPayment = totalAmountToPay / months;
 
       setCalculatedPayment(monthlyPayment);
       setTotalAmount(totalAmountToPay);
+      setTotalInterest(interest);
     }
   };
 
@@ -112,6 +126,7 @@ export default function NewLoanApplicationPage() {
     } else {
       setCalculatedPayment(null);
       setTotalAmount(null);
+      setTotalInterest(null);
     }
   }, [formData.requestedAmount, formData.repaymentPeriod, selectedLoanType]);
 
@@ -181,12 +196,13 @@ export default function NewLoanApplicationPage() {
 
   const handleLoanTypeSelect = (loanType: LoanType) => {
     setSelectedLoanType(loanType);
+    const interestLabel = loanType.interest_cycle === "monthly" ? "Monthly" : "Annual";
     setFormData({
       ...formData,
       loanTypeId: loanType.id.toString(),
       loanTypeDescription: `${loanType.name} - ${
         loanType.default_interest_rate
-      }% APR - Max Term: ${loanType.max_term_months} months${
+      }% ${interestLabel} - Max Term: ${loanType.max_term_months} months${
         loanType.description ? ` - ${loanType.description}` : ""
       }`,
       repaymentPeriod: loanType.max_term_months.toString(),
@@ -483,35 +499,52 @@ export default function NewLoanApplicationPage() {
                   <Label className="text-sm font-medium">
                     Payment Calculations
                   </Label>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border">
-                      <span className="text-sm font-medium text-blue-900">
-                        Monthly Payment:
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="flex flex-col p-3 bg-blue-50 rounded-lg border">
+                      <span className="text-xs font-medium text-blue-900 mb-1">
+                        Principal Amount
                       </span>
-                      {calculatedPayment ? (
-                        <Badge variant="default" className="bg-blue-600">
+                      {formData.requestedAmount ? (
+                        <span className="text-lg font-bold text-blue-900">
                           KES{" "}
-                          {calculatedPayment.toLocaleString("en-KE", {
+                          {Number.parseFloat(formData.requestedAmount).toLocaleString("en-KE", {
                             maximumFractionDigits: 0,
                           })}
-                        </Badge>
+                        </span>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">
+                          Enter amount
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-col p-3 bg-orange-50 rounded-lg border">
+                      <span className="text-xs font-medium text-orange-900 mb-1">
+                        Total Interest
+                      </span>
+                      {totalInterest ? (
+                        <span className="text-lg font-bold text-orange-900">
+                          KES{" "}
+                          {totalInterest.toLocaleString("en-KE", {
+                            maximumFractionDigits: 0,
+                          })}
+                        </span>
                       ) : (
                         <span className="text-sm text-muted-foreground">
                           Enter loan details
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border">
-                      <span className="text-sm font-medium text-green-900">
-                        Total Amount to Pay:
+                    <div className="flex flex-col p-3 bg-green-50 rounded-lg border">
+                      <span className="text-xs font-medium text-green-900 mb-1">
+                        Total Amount to Pay
                       </span>
                       {totalAmount ? (
-                        <Badge variant="default" className="bg-green-600">
+                        <span className="text-lg font-bold text-green-900">
                           KES{" "}
                           {totalAmount.toLocaleString("en-KE", {
                             maximumFractionDigits: 0,
                           })}
-                        </Badge>
+                        </span>
                       ) : (
                         <span className="text-sm text-muted-foreground">
                           Enter loan details
@@ -519,16 +552,23 @@ export default function NewLoanApplicationPage() {
                       )}
                     </div>
                   </div>
-                  {totalAmount && formData.requestedAmount && (
-                    <p className="text-xs text-muted-foreground">
-                      Total interest: KES{" "}
-                      {(
-                        totalAmount -
-                        Number.parseFloat(formData.requestedAmount)
-                      ).toLocaleString("en-KE", {
-                        maximumFractionDigits: 0,
-                      })}
-                    </p>
+                  {calculatedPayment && (
+                    <div className="p-3 bg-purple-50 rounded-lg border border-purple-200">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-purple-900">
+                          Monthly Payment:
+                        </span>
+                        <span className="text-lg font-bold text-purple-900">
+                          KES{" "}
+                          {calculatedPayment.toLocaleString("en-KE", {
+                            maximumFractionDigits: 0,
+                          })}
+                        </span>
+                      </div>
+                      <p className="text-xs text-purple-700 mt-1">
+                        Fixed monthly payment over {formData.repaymentPeriod} months
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -639,16 +679,28 @@ export default function NewLoanApplicationPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center p-4 bg-gray-50 rounded-lg">
-                    <div className="text-2xl font-bold text-gray-900">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                  <div className="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <div className="text-2xl font-bold text-blue-900">
                       KES{" "}
                       {Number.parseInt(formData.requestedAmount).toLocaleString(
                         "en-KE"
                       )}
                     </div>
-                    <div className="text-sm text-gray-600">
-                      Requested Amount
+                    <div className="text-sm text-blue-700 font-medium">
+                      Principal Amount
+                    </div>
+                  </div>
+                  <div className="text-center p-4 bg-orange-50 rounded-lg border border-orange-200">
+                    <div className="text-2xl font-bold text-orange-900">
+                      {totalInterest
+                        ? `KES ${totalInterest.toLocaleString("en-KE", {
+                            maximumFractionDigits: 0,
+                          })}`
+                        : "---"}
+                    </div>
+                    <div className="text-sm text-orange-700 font-medium">
+                      Total Interest
                     </div>
                   </div>
                   <div className="text-center p-4 bg-gray-50 rounded-lg">
@@ -676,7 +728,7 @@ export default function NewLoanApplicationPage() {
                         : "---"}
                     </div>
                     <div className="text-sm text-green-700 font-medium">
-                      Total Amount to Pay
+                      Total to Pay
                     </div>
                   </div>
                 </div>
@@ -693,7 +745,7 @@ export default function NewLoanApplicationPage() {
         title="Select Member"
       />
 
-      <LoanTypeSearchDialog
+      <LoanTypeSearchSidebar
         open={loanTypeSearchOpen}
         onOpenChange={setLoanTypeSearchOpen}
         onSelectLoanType={handleLoanTypeSelect}

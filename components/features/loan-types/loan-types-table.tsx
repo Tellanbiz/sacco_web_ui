@@ -65,12 +65,17 @@ export function LoanTypesTable({
     {
       key: "default_interest_rate",
       header: "Interest Rate",
-      width: "140px",
+      width: "160px",
       render: (loanType: LoanType) => (
-        <div className="flex items-center gap-1">
-          <Banknote className="h-3 w-3 text-muted-foreground" />
-          <span className="text-sm font-medium">
-            {loanType.default_interest_rate}%
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-1">
+            <Banknote className="h-3 w-3 text-muted-foreground" />
+            <span className="text-sm font-medium">
+              {loanType.default_interest_rate}%
+            </span>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {loanType.interest_cycle === "monthly" ? "Monthly" : "Annual"}
           </span>
         </div>
       ),
