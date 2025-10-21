@@ -248,7 +248,7 @@ export default function NewLoanApplicationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       {/* Top Navigation */}
       <TopNavigation
         breadcrumbs={[
@@ -260,7 +260,7 @@ export default function NewLoanApplicationPage() {
       />
 
       {/* Action Bar */}
-      <div className="bg-white border-b shadow-sm mt-4 sm:mt-18">
+      <div className="bg-white border-b mt-4 sm:mt-18">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
             <div className="min-w-0 flex-1">

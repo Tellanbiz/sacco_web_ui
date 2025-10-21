@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -66,14 +65,14 @@ export default function LoansLayout({
         ]}
         actions={
           <div className="flex items-center space-x-3">
+            <Link href={"/dashboard/loans/new"}>
             <Button
               size="lg"
               className="bg-blue-600 hover:bg-gray-800"
-              onClick={() => router.push("/dashboard/loans/new")}
             >
               <Plus className="h-4 w-4 mr-2" />
               New Application
-            </Button>
+            </Button></Link>
           </div>
         }
       />

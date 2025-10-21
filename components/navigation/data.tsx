@@ -59,8 +59,8 @@ export const navigationItems: NavItem[] = [
     title: "Loan Management",
     icon: DollarSign,
     subItems: [
-      { title: "New Loan", href: "/dashboard/loans/new" },
       { title: "Applications", href: "/dashboard/loans/applications" },
+      { title: "New Loan Application", href: "/dashboard/loans/new" },
       { title: "Active Loans", href: "/dashboard/loans/active" },
       { title: "Loan Types", href: "/dashboard/loans/loan-types" },
     ],
@@ -74,16 +74,16 @@ export const navigationItems: NavItem[] = [
       { title: "Analytics", href: "/dashboard/transactions/analytics" },
     ],
   },
-  {
-    title: "Reports & Insights",
-    icon: FileBarChart,
-    subItems: [
-      { title: "Financial Reports", href: "/dashboard/reports/financial" },
-      { title: "Loan Reports", href: "/dashboard/reports/loans" },
-      { title: "Member Reports", href: "/dashboard/reports/members" },
-      { title: "Custom Reports", href: "/dashboard/reports/custom" },
-    ],
-  },
+  // {
+  //   title: "Reports & Insights",
+  //   icon: FileBarChart,
+  //   subItems: [
+  //     { title: "Financial Reports", href: "/dashboard/reports/financial" },
+  //     { title: "Loan Reports", href: "/dashboard/reports/loans" },
+  //     { title: "Member Reports", href: "/dashboard/reports/members" },
+  //     { title: "Custom Reports", href: "/dashboard/reports/custom" },
+  //   ],
+  // },
   {
     title: "System Settings",
     icon: Settings,

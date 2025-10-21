@@ -67,7 +67,7 @@ export default function TransactionAnalyticsPage() {
         }
       />
 
-      <div className="pt-20 p-6 bg-gray-50 min-h-screen">
+      <div className="pt-20 p-6 bg-white min-h-screen">
         <TransactionAnalytics 
           timeRange={timeRange} 
           transactionType={transactionType}
