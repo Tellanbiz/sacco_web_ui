@@ -1,3 +1,4 @@
+"use server"
 import { clientV1, getAccessToken } from "@/lib/shared/client";
 import { Account, AccountType } from "./data";
 import { LoanApplication } from "../loans/data";

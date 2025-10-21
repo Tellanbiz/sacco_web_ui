@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { TopNavigation } from "@/components/top-navigation";
 import {
@@ -14,10 +14,12 @@ import {
   DollarSign,
   Receipt,
 } from "lucide-react";
-import TransactionsTable from "@/components/features/transactions/transactions-table";
+import { TransactionsTable } from "@/components/features/shared/transactions-table";
 import TabNavigation, {
   TabItem,
 } from "@/components/features/shared/tab-navigation";
+import { getTransactions } from "@/lib/services/transactions/get";
+import { Transaction } from "@/lib/services/transactions/models";
 
 const transactionTabs: TabItem[] = [
   {
@@ -71,6 +73,32 @@ export default function AllTransactionsPage() {
     | "dividend"
     | "adjustment"
   >("all");
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [filteredTransactions, setFilteredTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      try {
+        const data = await getTransactions();
+        
+        // Filter transactions based on activeTab
+        let filtered = data;
+        if (activeTab !== "all") {
+          filtered = data.filter(t => t.transaction_type === activeTab);
+        }
+        
+        setTransactions(data);
+        setFilteredTransactions(filtered);
+      } catch (error) {
+        console.error("Failed to fetch transactions:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTransactions();
+  }, [activeTab]);
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(
@@ -119,7 +147,11 @@ export default function AllTransactionsPage() {
 
         {/* Tab Content */}
         <div className="px-8 pt-6">
-          <TransactionsTable activeTab={activeTab} />
+          <TransactionsTable 
+            transactions={filteredTransactions} 
+            loading={loading} 
+            showAccount={true} 
+          />
         </div>
       </div>
     </div>

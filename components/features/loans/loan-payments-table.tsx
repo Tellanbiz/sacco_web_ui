@@ -8,7 +8,7 @@ import {
   type FilterOption,
 } from "@/components/data-table";
 import { formatCurrency } from "@/utils/currency";
-import { getActiveLoans } from "@/lib/services/loans/service";
+import { getActiveLoans } from "@/lib/services/loans/get";
 import type { LoanPayment } from "@/lib/services/loans/data";
 import { useRouter } from "next/navigation";
 

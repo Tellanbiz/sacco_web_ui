@@ -70,7 +70,7 @@ export const navigationItems: NavItem[] = [
     icon: ArrowLeftRight,
     subItems: [
       { title: "All Transactions", href: "/dashboard/transactions" },
-
+      { title: "Transfer", href: "/dashboard/transactions/transfer" },
       { title: "Analytics", href: "/dashboard/transactions/analytics" },
     ],
   },

@@ -47,3 +47,10 @@ export interface SummaryMetrics {
   average_amount: string;
   success_rate: number;
 }
+
+
+export interface TransactionPostParams {
+  from_account_id: number;
+  to_account_id: number;
+  amount: number;
+}

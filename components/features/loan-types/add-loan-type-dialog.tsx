@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { submitLoanType } from "@/lib/services/loans/service";
+import { submitLoanType } from "@/lib/services/loans/get";
 import { CreateLoanType, LoanType } from "@/lib/services/loans/data";
 
 interface AddLoanTypeDialogProps {
@@ -39,7 +39,10 @@ interface LoanTypeFormData {
   interest_cycle: "monthly" | "yearly";
 }
 
-export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLoanTypeDialogProps) {
+export function AddLoanTypeDialog({
+  onLoanTypeSubmitted,
+  loanTypeToEdit,
+}: AddLoanTypeDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<LoanTypeFormData>({
@@ -117,7 +120,9 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
         id: loanTypeToEdit?.id || 0,
         name: formData.name.trim(),
         description: formData.description.trim() || null,
-        default_interest_rate: Number.parseFloat(formData.default_interest_rate),
+        default_interest_rate: Number.parseFloat(
+          formData.default_interest_rate
+        ),
         max_term_months: Number.parseInt(formData.max_term_months),
         interest_cycle: formData.interest_cycle,
       };
@@ -127,7 +132,9 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
       if (success) {
         toast({
           title: "Success",
-          description: `Loan type ${isEditing ? 'updated' : 'created'} successfully`,
+          description: `Loan type ${
+            isEditing ? "updated" : "created"
+          } successfully`,
         });
         setFormData({
           name: "",
@@ -141,7 +148,7 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
       } else {
         toast({
           title: "Error",
-          description: `Failed to ${isEditing ? 'update' : 'create'} loan type`,
+          description: `Failed to ${isEditing ? "update" : "create"} loan type`,
           variant: "destructive",
         });
       }
@@ -149,7 +156,9 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
       console.error("Error submitting loan type:", error);
       toast({
         title: "Error",
-        description: `An error occurred while ${isEditing ? 'updating' : 'creating'} the loan type`,
+        description: `An error occurred while ${
+          isEditing ? "updating" : "creating"
+        } the loan type`,
         variant: "destructive",
       });
     } finally {
@@ -170,9 +179,13 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
       <DialogContent className="sm:max-w-[500px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>{isEditing ? 'Edit Loan Type' : 'Add New Loan Type'}</DialogTitle>
+            <DialogTitle>
+              {isEditing ? "Edit Loan Type" : "Add New Loan Type"}
+            </DialogTitle>
             <DialogDescription>
-              {isEditing ? 'Update the loan type details below.' : 'Create a new loan type with specific terms and conditions.'}
+              {isEditing
+                ? "Update the loan type details below."
+                : "Create a new loan type with specific terms and conditions."}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -283,7 +296,13 @@ export function AddLoanTypeDialog({ onLoanTypeSubmitted, loanTypeToEdit }: AddLo
               Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? (isEditing ? "Updating..." : "Creating...") : (isEditing ? "Update Loan Type" : "Create Loan Type")}
+              {isSubmitting
+                ? isEditing
+                  ? "Updating..."
+                  : "Creating..."
+                : isEditing
+                ? "Update Loan Type"
+                : "Create Loan Type"}
             </Button>
           </DialogFooter>
         </form>

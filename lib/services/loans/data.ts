@@ -67,6 +67,12 @@ export interface LoanPayment {
         purpose: string;
     };
 }
+
+export interface RepayLoanParams {
+    loan_application_id: number;
+    source_account_id: number;
+    amount: number;
+}
 export interface LoanApplicationInfo {
     id: number;
     amount: number;
