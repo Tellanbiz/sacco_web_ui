@@ -9,6 +9,7 @@ export interface SignUpParams {
 }
 
 export interface User {
+  id: string;
   picture: string;
   full_name: string;
   email: string;

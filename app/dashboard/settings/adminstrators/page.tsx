@@ -16,9 +16,9 @@ import { getAccounts, getUserRoles } from "@/lib/services/config/config-get";
 import { User } from "@/lib/services/auth/data";
 import { UserRole } from "@/lib/services/config/models";
 import {
-  CreateAdministratorDialog,
-  EditAdministratorDialog,
+  AdministratorSidebar,
   AdministratorsTable,
+  AssignRoleSidebar,
 } from "@/components/features/adminstrators";
 
 export default function AdministratorsPage() {
@@ -31,10 +31,12 @@ export default function AdministratorsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   
-  // Dialog states
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  // Sidebar states
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [sidebarMode, setSidebarMode] = useState<'create' | 'edit'>('create');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [isAssignRoleSidebarOpen, setIsAssignRoleSidebarOpen] = useState(false);
+  const [selectedUserForRole, setSelectedUserForRole] = useState<User | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -165,9 +167,15 @@ export default function AdministratorsPage() {
     }
   };
 
-  const openEditDialog = (user: User) => {
+  const handleAssignRole = (user: User) => {
+    setSelectedUserForRole(user);
+    setIsAssignRoleSidebarOpen(true);
+  };
+
+  const handleEdit = (user: User) => {
     setSelectedUser(user);
-    setIsEditDialogOpen(true);
+    setSidebarMode('edit');
+    setIsSidebarOpen(true);
   };
 
   const breadcrumbs = [
@@ -175,9 +183,8 @@ export default function AdministratorsPage() {
     { label: "Settings", href: "/dashboard/settings" },
     { label: "Administrators" },
   ];
-
   const addAdminButton = (
-    <Button size="sm" onClick={() => setIsCreateDialogOpen(true)}>
+    <Button size="sm" onClick={() => { setSidebarMode('create'); setIsSidebarOpen(true); }}>
       <Plus className="mr-2 h-4 w-4" />
       Add Administrator
     </Button>
@@ -185,7 +192,10 @@ export default function AdministratorsPage() {
 
   return (
     <div>
-      <TopNavigation breadcrumbs={breadcrumbs} actions={addAdminButton} />
+      <TopNavigation 
+        breadcrumbs={breadcrumbs} 
+        actions={[addAdminButton]} 
+      />
 
       <div className="px-8 p-4 pt-20">
         {error && (
@@ -253,7 +263,8 @@ export default function AdministratorsPage() {
         <AdministratorsTable
           users={paginatedUsers}
           isLoading={isLoading}
-          onEdit={openEditDialog}
+          onEdit={handleEdit}
+          onAssignRole={handleAssignRole}
         />
 
         {/* Pagination Controls */}
@@ -309,19 +320,21 @@ export default function AdministratorsPage() {
         )}
       </div>
 
-      <CreateAdministratorDialog
-        open={isCreateDialogOpen}
-        onOpenChange={setIsCreateDialogOpen}
-        roles={roles}
+      <AdministratorSidebar
+        open={isSidebarOpen}
+        onOpenChange={setIsSidebarOpen}
         onSuccess={handleCreateSuccess}
+        user={selectedUser}
+        mode={sidebarMode}
       />
 
-      <EditAdministratorDialog
-        open={isEditDialogOpen}
-        onOpenChange={setIsEditDialogOpen}
-        user={selectedUser}
+      <AssignRoleSidebar
+        open={isAssignRoleSidebarOpen}
+        onOpenChange={setIsAssignRoleSidebarOpen}
+        users={users}
         roles={roles}
-        onSuccess={handleEditSuccess}
+        onSuccess={handleCreateSuccess}
+        selectedUser={selectedUserForRole!}
       />
     </div>
   );

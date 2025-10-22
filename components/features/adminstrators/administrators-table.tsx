@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Edit } from "lucide-react";
+import { Edit, UserCog } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -18,12 +18,14 @@ interface AdministratorsTableProps {
   users: User[];
   isLoading: boolean;
   onEdit: (user: User) => void;
+  onAssignRole: (user: User) => void;
 }
 
 export function AdministratorsTable({
   users,
   isLoading,
   onEdit,
+  onAssignRole,
 }: AdministratorsTableProps) {
   const getInitials = (name: string) => {
     return name
@@ -87,14 +89,26 @@ export function AdministratorsTable({
                 </TableCell>
                 <TableCell>{formatDate(user.created_at)}</TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit(user)}
-                  >
-                    <Edit className="mr-2 h-4 w-4" />
-                    Edit
-                  </Button>
+                  <div className="flex gap-2 justify-end">
+                    {user.role !== "System Administrator" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onAssignRole(user)}
+                      >
+                        <UserCog className="mr-2 h-4 w-4" />
+                        Assign Role
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onEdit(user)}
+                    >
+                      <Edit className="mr-2 h-4 w-4" />
+                      Edit
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))

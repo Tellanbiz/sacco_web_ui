@@ -21,7 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Filter, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, Filter, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { exportTableToPDF } from "@/lib/shared/utils";
 
 export interface Column<T> {
   key: keyof T | string;
@@ -29,6 +30,7 @@ export interface Column<T> {
   render?: (item: T) => React.ReactNode;
   className?: string;
   width?: string;
+  exportValue?: (item: T) => string | number;
 }
 
 export interface FilterOption {
@@ -50,6 +52,8 @@ interface DataTableProps<T> {
   onFilterChange?: (key: string, value: string) => void;
   loading?: boolean;
   itemsPerPage?: number;
+  exportFilename?: string;
+  exportTitle?: string;
 }
 
 export function DataTable<T extends Record<string, any>>({
@@ -64,6 +68,8 @@ export function DataTable<T extends Record<string, any>>({
   onFilterChange,
   loading = false,
   itemsPerPage = 10,
+  exportFilename = "export.pdf",
+  exportTitle,
 }: DataTableProps<T>) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterValues, setFilterValues] = useState<Record<string, string>>(
@@ -115,6 +121,28 @@ export function DataTable<T extends Record<string, any>>({
     onFilterChange?.(filterKey, value);
   };
 
+  const handleExportPDF = () => {
+    const headers = columns.map(col => col.header);
+    const exportData = filteredData.map(item =>
+      columns.map(col => {
+        if (col.exportValue) {
+          return col.exportValue(item);
+        }
+        if (col.render) {
+          // For columns with custom render, try to extract text content
+          const rendered = col.render(item);
+          if (typeof rendered === 'string') return rendered;
+          if (typeof rendered === 'number') return rendered.toString();
+          // For complex renders, fall back to raw value
+          return item[col.key as keyof T]?.toString() || '';
+        }
+        return item[col.key as keyof T]?.toString() || '';
+      })
+    );
+
+    exportTableToPDF(headers, exportData, exportFilename, exportTitle);
+  };
+
   const renderCellContent = (item: T, column: Column<T>) => {
     if (column.render) {
       return column.render(item);
@@ -129,14 +157,27 @@ export function DataTable<T extends Record<string, any>>({
       {/* Search and Filters */}
       <div className="mb-4">
         <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder={searchPlaceholder}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
+          <div className="flex gap-2 space-x-4">
+           
+            <div className="relative flex-1 min-w-[300px]">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder={searchPlaceholder}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportPDF}
+              className="flex items-center gap-2"
+            >
+              <Download className="h-4 w-4" />
+              Export PDF
+            </Button>
           </div>
           {filters.length > 0 && (
             <div className="flex gap-2 flex-wrap">

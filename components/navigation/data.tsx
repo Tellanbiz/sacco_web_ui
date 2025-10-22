@@ -51,7 +51,7 @@ export const navigationItems: NavItem[] = [
     icon: Wallet,
     subItems: [
       { title: "All Accounts", href: "/dashboard/accounts" },
-      { title: "Share Capital", href: "/dashboard/accounts/savings" },
+      // { title: "Share Capital", href: "/dashboard/accounts/savings" },
       { title: "Account Types", href: "/dashboard/accounts/account-types" },
     ],
   },
@@ -97,9 +97,7 @@ export const navigationItems: NavItem[] = [
     title: "Help & Support",
     icon: CircleHelp,
     subItems: [
-      { title: "Documentation", href: "/help/docs" },
-      { title: "Contact Support", href: "/help/support" },
-      { title: "Training Resources", href: "/help/training" },
+      { title: "Documentation", href: "/dashboard/help/docs" },
     ],
   },
 ];

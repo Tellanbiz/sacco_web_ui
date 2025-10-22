@@ -70,6 +70,7 @@ export default function LoanPaymentsTable({
       header: "Payment ID",
       className: "font-medium",
       render: (payment) => `#${payment.id}`,
+      exportValue: (payment) => `#${payment.id}`,
     },
     {
       key: "member",
@@ -87,6 +88,7 @@ export default function LoanPaymentsTable({
           </button>
         </div>
       ),
+      exportValue: (payment) => payment.member.full_name,
     },
     {
       key: "loan_application",
@@ -104,11 +106,13 @@ export default function LoanPaymentsTable({
           </button>
         </div>
       ),
+      exportValue: (payment) => `Loan #${payment.loan_application.id}`,
     },
     {
       key: "due_date",
       header: "Due Date",
       render: (payment) => new Date(payment.due_date).toLocaleDateString(),
+      exportValue: (payment) => new Date(payment.due_date).toLocaleDateString(),
     },
     {
       key: "amount_due",
@@ -118,6 +122,7 @@ export default function LoanPaymentsTable({
           {formatCurrency(payment.amount_due)}
         </span>
       ),
+      exportValue: (payment) => formatCurrency(payment.amount_due),
     },
     {
       key: "amount_paid",
@@ -127,11 +132,13 @@ export default function LoanPaymentsTable({
           {formatCurrency(payment.amount_paid)}
         </span>
       ),
+      exportValue: (payment) => formatCurrency(payment.amount_paid),
     },
     {
       key: "status",
       header: "Status",
       render: (payment) => getStatusBadge(payment.status),
+      exportValue: (payment) => payment.status.charAt(0).toUpperCase() + payment.status.slice(1),
     },
   ];
 
@@ -153,6 +160,8 @@ export default function LoanPaymentsTable({
       searchPlaceholder="Search by payment ID..."
       filters={filters}
       emptyMessage={`No ${activeTab} payments found.`}
+      exportFilename={`loan-payments-${activeTab}.pdf`}
+      exportTitle={`Loan Payments - ${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}`}
     />
   );
 }

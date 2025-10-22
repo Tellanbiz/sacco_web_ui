@@ -13,6 +13,9 @@ import Link from "next/link";
 import { RolePermissionsForm } from "@/components/features/roles";
 import { getUserRoles } from "@/lib/services/config/config-get";
 import { UserRole } from "@/lib/services/config/models";
+import { submitRole } from "@/lib/services/config/config-post";
+
+type RolePermissions = Omit<UserRole, 'id' | 'name' | 'description' | 'created_at' | 'updated_at'>;
 
 export default function EditRolePage() {
   const router = useRouter();
@@ -27,7 +30,7 @@ export default function EditRolePage() {
     description: "",
   });
 
-  const [permissions, setPermissions] = useState<Record<string, boolean>>({
+  const [permissions, setPermissions] = useState<RolePermissions>({
     // Member management
     register_member: false,
     view_members: false,
@@ -122,14 +125,8 @@ export default function EditRolePage() {
     setIsSubmitting(true);
 
     try {
-      // TODO: Implement role update API call
-      // const roleData = { ...formData, ...permissions };
-      // await updateRole(roleId, roleData);
-
-      // Simulate API call for now
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      console.log("Updating role with data:", { id: roleId, ...formData, ...permissions });
+      const roleData = { id: roleId, ...formData, ...permissions };
+      await submitRole(roleData);
 
       // Redirect to roles page after successful update
       router.push("/dashboard/settings/roles");

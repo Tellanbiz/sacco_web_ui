@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Download, Clock, CheckCircle, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TopNavigation } from "@/components/top-navigation";
-import { Download, Calendar, Clock, CheckCircle, AlertTriangle } from "lucide-react";
 import LoanPaymentsTable from "@/components/features/loans/loan-payments-table";
 import TabNavigation, { TabItem } from "@/components/features/shared/tab-navigation";
+import { exportTableToPDF } from "@/lib/shared/utils";
 
 const paymentTabs: TabItem[] = [
   {
@@ -32,6 +33,7 @@ export default function ActiveLoansPage() {
     setActiveTab(tabId as "pending" | "paid" | "overdue");
   };
 
+
   return (
     <div>
       <TopNavigation
@@ -42,14 +44,6 @@ export default function ActiveLoansPage() {
         ]}
         actions={
           <div className="flex items-center space-x-3">
-            <Button variant="outline" size="sm">
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
-            <Button size="sm">
-              <Calendar className="h-4 w-4 mr-2" />
-              Schedule Payment
-            </Button>
           </div>
         }
       />

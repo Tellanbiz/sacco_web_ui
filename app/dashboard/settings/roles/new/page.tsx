@@ -11,6 +11,10 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { TopNavigation } from "@/components/top-navigation";
 import Link from "next/link";
 import { RolePermissionsForm } from "@/components/features/roles";
+import { submitRole } from "@/lib/services/config/config-post";
+import { SubmitUserRoleRequest } from "@/lib/services/config/models";
+
+type RolePermissions = Omit<SubmitUserRoleRequest, 'id' | 'name' | 'description'>;
 
 export default function NewRolePage() {
   const router = useRouter();
@@ -21,7 +25,7 @@ export default function NewRolePage() {
     description: "",
   });
 
-  const [permissions, setPermissions] = useState<Record<string, boolean>>({
+  const [permissions, setPermissions] = useState<RolePermissions>({
     // Member management
     register_member: false,
     view_members: false,
@@ -60,14 +64,8 @@ export default function NewRolePage() {
     setIsSubmitting(true);
 
     try {
-      // TODO: Implement role creation API call
-      // const roleData = { ...formData, ...permissions };
-      // await createRole(roleData);
-      
-      // Simulate API call for now
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      
-      console.log("Creating role with data:", { ...formData, ...permissions });
+      const roleData: SubmitUserRoleRequest = { ...formData, ...permissions };
+      await submitRole(roleData);
       
       // Redirect to roles page after successful creation
       router.push("/dashboard/settings/roles");

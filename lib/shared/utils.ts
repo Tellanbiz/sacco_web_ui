@@ -73,3 +73,76 @@ export function formatCurrency(amount: number): string {
 export function getCurrentKenyanDateTime(): Date {
   return new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Nairobi' }));
 }
+
+/**
+ * Export table data to PDF
+ */
+export function exportTableToPDF(
+  headers: string[],
+  data: (string | number)[][],
+  filename: string = 'export.pdf',
+  title?: string
+) {
+  // Dynamic import to avoid SSR issues
+  Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable')
+  ]).then(([{ jsPDF }, autoTableModule]) => {
+    const doc = new jsPDF();
+
+    // Add title if provided
+    if (title) {
+      doc.setFontSize(16);
+      doc.text(title, 14, 20);
+      doc.setFontSize(12);
+    }
+
+    // Add table using autoTable function
+    const autoTable = (autoTableModule as any).default || (autoTableModule as any);
+    if (typeof autoTable === 'function') {
+      autoTable(doc, {
+        head: [headers],
+        body: data,
+        startY: title ? 30 : 20,
+        styles: {
+          fontSize: 8,
+          cellPadding: 3,
+        },
+        headStyles: {
+          fillColor: [41, 128, 185],
+          textColor: 255,
+          fontStyle: 'bold',
+        },
+        alternateRowStyles: {
+          fillColor: [245, 245, 245],
+        },
+        margin: { top: title ? 35 : 25 },
+      });
+    } else {
+      // Fallback to prototype method
+      (doc as any).autoTable({
+        head: [headers],
+        body: data,
+        startY: title ? 30 : 20,
+        styles: {
+          fontSize: 8,
+          cellPadding: 3,
+        },
+        headStyles: {
+          fillColor: [41, 128, 185],
+          textColor: 255,
+          fontStyle: 'bold',
+        },
+        alternateRowStyles: {
+          fillColor: [245, 245, 245],
+        },
+        margin: { top: title ? 35 : 25 },
+      });
+    }
+
+    // Save the PDF
+    doc.save(filename);
+  }).catch((error) => {
+    console.error('Failed to load PDF libraries:', error);
+  });
+}

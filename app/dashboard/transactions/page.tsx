@@ -125,16 +125,7 @@ export default function AllTransactionsPage() {
           { label: "Transactions" },
         ]}
         actions={
-          <>
-            <Button variant="outline" size="sm">
-              <Calendar className="h-4 w-4 mr-2" />
-              Date Range
-            </Button>
-            <Button variant="outline" size="sm">
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
-          </>
+          <></>
         }
       />
 
