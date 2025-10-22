@@ -51,7 +51,7 @@ export function LoanTypeSearchDialog({
     const searchLower = searchTerm.toLowerCase();
     return (
       loanType.name.toLowerCase().includes(searchLower) ||
-      loanType.description.toLowerCase().includes(searchLower) ||
+      (loanType.description && loanType.description.toLowerCase().includes(searchLower)) ||
       loanType.id.toString().includes(searchLower)
     );
   });
@@ -113,7 +113,7 @@ export function LoanTypeSearchDialog({
                       </div>
 
                       <p className="text-sm text-muted-foreground leading-relaxed">
-                        {loanType.description}
+                        {loanType.description || "No description available"}
                       </p>
 
                       <div className="flex items-center justify-between text-sm">

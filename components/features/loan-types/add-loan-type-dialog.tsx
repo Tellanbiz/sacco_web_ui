@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { submitLoanType } from "@/lib/services/loans/get";
+import { submitLoanType } from "@/lib/services/loans/post";
 import { CreateLoanType, LoanType } from "@/lib/services/loans/data";
 
 interface AddLoanTypeDialogProps {
@@ -283,6 +283,8 @@ export function AddLoanTypeDialog({
                   required
                   disabled={isSubmitting}
                 />
+
+                <p className="text-xs text-muted-foreground">Maximum term in months</p>
               </div>
             </div>
           </div>
