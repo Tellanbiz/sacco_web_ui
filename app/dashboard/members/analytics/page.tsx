@@ -30,10 +30,6 @@ export default async function MemberAnalyticsPage() {
           <SelectItem value="1year">Last Year</SelectItem>
         </SelectContent>
       </Select>
-      <Button size="sm">
-        <Download className="mr-2 h-4 w-4" />
-        Export Report
-      </Button>
     </div>
   );
 

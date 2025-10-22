@@ -226,62 +226,7 @@ export function MemberLoanApplicationsTable({
             Showing {totalItems > 0 ? startIndex + 1 : 0} to{" "}
             {Math.min(endIndex, totalItems)} of {totalItems} applications
           </div>
-          <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
-            <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={totalItems === 0}
-              >
-                <FileDown className="h-4 w-4 mr-2" />
-                Export Report
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Export Loan Applications Report</DialogTitle>
-                <DialogDescription>
-                  Select a date range to filter applications by applied date (optional)
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="applications-start-date">Start Date</Label>
-                  <Input
-                    id="applications-start-date"
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="applications-end-date">End Date</Label>
-                  <Input
-                    id="applications-end-date"
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowExportDialog(false);
-                    setStartDate("");
-                    setEndDate("");
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={generateLoanApplicationsReport}>
-                  <FileDown className="h-4 w-4 mr-2" />
-                  Export
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+        
         </div>
       </div>
 

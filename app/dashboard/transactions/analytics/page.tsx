@@ -59,10 +59,6 @@ export default function TransactionAnalyticsPage() {
                 <SelectItem value="1year">Last Year</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" size="sm">
-              <Download className="h-4 w-4 mr-2" />
-              Export Report
-            </Button>
           </>
         }
       />

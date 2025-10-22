@@ -290,62 +290,6 @@ export function MemberTransactionsTable({
             Showing {totalItems > 0 ? startIndex + 1 : 0} to{" "}
             {Math.min(endIndex, totalItems)} of {totalItems} transactions
           </div>
-          <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
-            <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={totalItems === 0}
-              >
-                <FileDown className="h-4 w-4 mr-2" />
-                Export Report
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Export Transactions Report</DialogTitle>
-                <DialogDescription>
-                  Select a date range to filter transactions (optional)
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="transactions-start-date">Start Date</Label>
-                  <Input
-                    id="transactions-start-date"
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="transactions-end-date">End Date</Label>
-                  <Input
-                    id="transactions-end-date"
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowExportDialog(false);
-                    setStartDate("");
-                    setEndDate("");
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={generateTransactionsReport}>
-                  <FileDown className="h-4 w-4 mr-2" />
-                  Export
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
 
