@@ -30,3 +30,20 @@ export interface AccountType {
 }
 
 
+
+
+export interface SubmitAccountTypeRequest {
+    id?: number;
+    label: string;
+    name: string;
+    description: string;
+    active?: boolean;
+    interest_rate?: number;
+    can_withdraw?: boolean;
+    can_deposit?: boolean;
+    min_balance?: number;
+    max_withdrawal_per_day?: number;
+    is_fixed_term?: boolean;
+    fixed_term_months?: number;
+    shares_account?: boolean;
+  }

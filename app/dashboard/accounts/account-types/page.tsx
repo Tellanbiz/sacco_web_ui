@@ -1,12 +1,8 @@
 "use client";
 
-import type React from "react";
-
 import { useState, useEffect } from "react";
 import { TopNavigation } from "@/components/top-navigation";
-import { DataTable, type Column } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -20,136 +16,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
   Plus,
-  Edit,
   Trash2,
-  DollarSign,
-  Calendar,
-  Lock,
-  Unlock,
 } from "lucide-react";
 import { getAccountTypesAction } from "@/lib/services/accounting/actions";
-import { AccountType } from "@/lib/services/accounting/data";
+import { AccountType, SubmitAccountTypeRequest } from "@/lib/services/accounting/data";
+import { AccountTypesTable } from "@/components/features/account-types/account-types-table";
+import { submitAccountType } from "@/lib/services/accounting/service";
+import { toast } from "@/hooks/use-toast";
 
-const columns: Column<AccountType>[] = [
-  {
-    key: "label",
-    header: "Account Type",
-    render: (item) => (
-      <div>
-        <div className="font-medium text-sm">{item.label}</div>
-        <div className="text-xs text-muted-foreground">{item.name}</div>
-      </div>
-    ),
-  },
-  {
-    key: "description",
-    header: "Description",
-    render: (item) => (
-      <div className="max-w-xs text-sm text-muted-foreground truncate">
-        {item.description}
-      </div>
-    ),
-  },
-  {
-    key: "interest_rate",
-    header: "Interest Rate",
-    render: (item) => (
-      <div className="flex items-center gap-1 text-sm">
-        <DollarSign className="h-3 w-3 text-green-600" />
-        {item.interest_rate}%
-      </div>
-    ),
-  },
-  {
-    key: "min_balance",
-    header: "Min Balance",
-    render: (item) => (
-      <div className="text-sm font-medium">
-        ${Number(item.min_balance).toLocaleString()}
-      </div>
-    ),
-  },
-  {
-    key: "is_fixed_term",
-    header: "Term Type",
-    render: (item) => {
-      const isFixed = item.is_fixed_term;
-      const months = item.fixed_term_months;
-      return (
-        <div className="flex items-center gap-1">
-          {isFixed ? (
-            <Badge variant="secondary" className="text-xs">
-              <Calendar className="h-3 w-3 mr-1" />
-              {months}M Fixed
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="text-xs">
-              Flexible
-            </Badge>
-          )}
-        </div>
-      );
-    },
-  },
-  {
-    key: "permissions",
-    header: "Permissions",
-    render: (item) => (
-      <div className="flex gap-1">
-        {item.can_deposit && (
-          <Badge variant="outline" className="text-xs">
-            <Plus className="h-3 w-3 mr-1" />
-            Deposit
-          </Badge>
-        )}
-        {item.can_withdraw ? (
-          <Badge variant="outline" className="text-xs">
-            <Unlock className="h-3 w-3 mr-1" />
-            Withdraw
-          </Badge>
-        ) : (
-          <Badge variant="secondary" className="text-xs">
-            <Lock className="h-3 w-3 mr-1" />
-            No Withdraw
-          </Badge>
-        )}
-      </div>
-    ),
-  },
-  {
-    key: "active",
-    header: "Status",
-    render: (item) => (
-      <Badge
-        variant={item.active ? "default" : "secondary"}
-        className="text-xs"
-      >
-        {item.active ? "Active" : "Inactive"}
-      </Badge>
-    ),
-  },
-  {
-    key: "actions",
-    header: "Actions",
-    render: () => (
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Edit className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
-      </div>
-    ),
-  },
-];
+// Helper function to convert string to snake_case
+const toSnakeCase = (str: string): string => {
+  return str
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s]/g, '') // Remove special characters
+    .replace(/\s+/g, '_') // Replace spaces with underscores
+    .replace(/_+/g, '_') // Replace multiple underscores with single
+    .replace(/^_|_$/g, ''); // Remove leading/trailing underscores
+};
 
-function AddAccountTypeDialog() {
+function AddAccountTypeDialog({ onAccountTypeCreated }: { onAccountTypeCreated?: () => void }) {
   const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     label: "",
     name: "",
@@ -162,27 +50,66 @@ function AddAccountTypeDialog() {
     is_fixed_term: false,
     fixed_term_months: "",
     active: true,
+    shares_account: false,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission here
-    console.log("Form submitted:", formData);
-    setOpen(false);
-    // Reset form
-    setFormData({
-      label: "",
-      name: "",
-      description: "",
-      interest_rate: "",
-      min_balance: "",
-      max_withdrawal_per_day: "",
-      can_withdraw: true,
-      can_deposit: true,
-      is_fixed_term: false,
-      fixed_term_months: "",
-      active: true,
-    });
+    setIsSubmitting(true);
+
+    try {
+      const submitData: SubmitAccountTypeRequest = {
+        label: formData.label,
+        name: formData.name,
+        description: formData.description,
+        interest_rate: parseFloat(formData.interest_rate),
+        min_balance: parseFloat(formData.min_balance),
+        max_withdrawal_per_day: formData.max_withdrawal_per_day ? parseFloat(formData.max_withdrawal_per_day) : undefined,
+        can_withdraw: formData.can_withdraw,
+        can_deposit: formData.can_deposit,
+        is_fixed_term: formData.is_fixed_term,
+        fixed_term_months: formData.is_fixed_term ? parseInt(formData.fixed_term_months) : undefined,
+        active: formData.active,
+        shares_account: formData.shares_account,
+      };
+
+      const success = await submitAccountType(submitData);
+      if (success) {
+        // Reset form
+        setFormData({
+          label: "",
+          name: "",
+          description: "",
+          interest_rate: "",
+          min_balance: "",
+          max_withdrawal_per_day: "",
+          can_withdraw: true,
+          can_deposit: true,
+          is_fixed_term: false,
+          fixed_term_months: "",
+          active: true,
+          shares_account: false,
+        });
+        setOpen(false);
+        toast({
+          title: "Success",
+          description: "Account type created successfully",
+        });
+        // Trigger refresh of account types
+        onAccountTypeCreated?.();
+      } else {
+        throw new Error("Failed to create account type");
+      }
+    } catch (error) {
+      console.error("Failed to create account type:", error);
+      toast({
+        title: "Error",
+        description: "Failed to create account type",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -204,9 +131,14 @@ function AddAccountTypeDialog() {
               <Input
                 id="label"
                 value={formData.label}
-                onChange={(e) =>
-                  setFormData({ ...formData, label: e.target.value })
-                }
+                onChange={(e) => {
+                  const newLabel = e.target.value;
+                  setFormData({ 
+                    ...formData, 
+                    label: newLabel,
+                    name: toSnakeCase(newLabel)
+                  });
+                }}
                 placeholder="e.g., Premium Savings"
                 required
               />
@@ -216,10 +148,9 @@ function AddAccountTypeDialog() {
               <Input
                 id="name"
                 value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-                placeholder="e.g., premium_savings"
+                disabled
+                className="bg-muted"
+                placeholder="Will be generated from display label"
                 required
               />
             </div>
@@ -351,6 +282,16 @@ function AddAccountTypeDialog() {
                 }
               />
             </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="shares_account">Shares Account</Label>
+              <Switch
+                id="shares_account"
+                checked={formData.shares_account}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, shares_account: checked })
+                }
+              />
+            </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
@@ -361,7 +302,9 @@ function AddAccountTypeDialog() {
             >
               Cancel
             </Button>
-            <Button type="submit">Create Account Type</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Creating..." : "Create Account Type"}
+            </Button>
           </div>
         </form>
       </DialogContent>
@@ -373,17 +316,22 @@ export default function AccountTypesPage() {
   const [accountTypes, setAccountTypes] = useState<AccountType[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const fetchAccountTypes = async () => {
+    try {
+      const data = await getAccountTypesAction();
+      setAccountTypes(data);
+    } catch (error) {
+      console.error("Failed to fetch account types:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAccountTypesChange = (updatedAccountTypes: AccountType[]) => {
+    setAccountTypes(updatedAccountTypes);
+  };
+
   useEffect(() => {
-    const fetchAccountTypes = async () => {
-      try {
-        const data = await getAccountTypesAction();
-        setAccountTypes(data);
-      } catch (error) {
-        console.error("Failed to fetch account types:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchAccountTypes();
   }, []);
 
@@ -395,15 +343,14 @@ export default function AccountTypesPage() {
           { label: "Savings & Shares", href: "/savings" },
           { label: "Account Types", href: "/savings/account-types" },
         ]}
-        actions={<AddAccountTypeDialog />}
+        actions={<AddAccountTypeDialog onAccountTypeCreated={fetchAccountTypes} />}
       />
 
       <div className="px-8 py-4 pt-20">
-        <DataTable
-          columns={columns}
-          data={accountTypes}
-          searchFields={["label", "name", "description"]}
-          searchPlaceholder="Search account types..."
+        <AccountTypesTable
+          accountTypes={accountTypes}
+          onAccountTypesChange={handleAccountTypesChange}
+          onRefresh={fetchAccountTypes}
         />
       </div>
     </div>

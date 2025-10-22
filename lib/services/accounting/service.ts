@@ -1,6 +1,6 @@
 "use server"
 import { clientV1, getAccessToken } from "@/lib/shared/client";
-import { Account, AccountType } from "./data";
+import { Account, AccountType, SubmitAccountTypeRequest } from "./data";
 import { LoanApplication } from "../loans/data";
 
 export async function getMemberAccounts(): Promise<Account[]> {
@@ -37,3 +37,14 @@ export async function getLoanApplicationsByAccountID(account_id: number, status:
     });
     return res.data;
 }
+
+
+export async function submitAccountType(accountType: SubmitAccountTypeRequest): Promise<boolean> {
+    console.log(accountType);
+      const res = await clientV1.post(`/members/account-types`, accountType, {
+          headers: {
+              Authorization: `Bearer ${await getAccessToken()}`,
+          },
+      });
+      return res.status == 200;
+  }
