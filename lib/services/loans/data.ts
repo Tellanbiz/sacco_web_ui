@@ -4,7 +4,10 @@ export interface CreateLoan {
     purpose: string;
     member_id: number;
     account_id: number;
-    member_ids: number[];
+    members: {
+        id: number;
+        amount: number;
+    }[];
     no_of_approvals_required: number;
 }
 
@@ -91,6 +94,7 @@ export interface LoanApplicationInfo {
         phone_number: string | null;
         email: string | null;
         national_id: string | null;
+        amount: number;
     };
     loan_type: {
         id: number;
@@ -131,6 +135,7 @@ export interface LoanApplicationInfo {
         phone_number: string | null;
         email: string | null;
         national_id: string | null;
+        amount: number;
     }> | null;
     approvals: Array<{
         id: number;

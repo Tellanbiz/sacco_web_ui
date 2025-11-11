@@ -9,6 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   ArrowLeft,
   DollarSign,
   Calendar,
@@ -579,40 +587,43 @@ export default function LoanInformationPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  {loan.guarantors.map((guarantor) => (
-                    <div
-                      key={guarantor.id}
-                      className="flex items-center gap-3 p-3 bg-muted rounded-lg"
-                    >
-                      <Avatar className="h-10 w-10">
-                        <AvatarFallback className="bg-gray-200 text-gray-600">
-                          {guarantor.full_name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                            .toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium">
-                          {guarantor.full_name}
-                        </p>
-                        <div className="flex items-center gap-3 mt-0.5">
-                          {guarantor.phone_number && (
-                            <span className="text-xs text-muted-foreground">
-                              {guarantor.phone_number}
-                            </span>
-                          )}
-                          {guarantor.email && (
-                            <span className="text-xs text-muted-foreground truncate">
-                              {guarantor.email}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                <div className="border rounded-lg">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Phone</TableHead>
+                        <TableHead>Guaranteed Amount</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {loan.guarantors.map((guarantor) => (
+                        <TableRow key={guarantor.id}>
+                          <TableCell className="font-medium">
+                            <div className="flex items-center gap-3">
+                              <Avatar className="h-8 w-8">
+                                <AvatarFallback className="bg-gray-200 text-gray-600 text-xs">
+                                  {guarantor.full_name
+                                    .split(" ")
+                                    .slice(0, 2)
+                                    .map((n) => n[0])
+                                    .join("")
+                                    .toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              {guarantor.full_name}
+                            </div>
+                          </TableCell>
+                          <TableCell>{guarantor.email}</TableCell>
+                          <TableCell>{guarantor.phone_number}</TableCell>
+                          <TableCell>
+                            KES {guarantor.amount.toLocaleString()}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               </CardContent>
             </Card>

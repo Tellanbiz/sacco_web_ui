@@ -42,7 +42,14 @@ export default function NewMemberPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    // Special handling for phone number formatting
+    if (field === "phone") {
+      const formattedPhone = formatPhoneNumber(value);
+      setFormData((prev) => ({ ...prev, [field]: formattedPhone }));
+    } else {
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    }
+    
     setErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
@@ -51,26 +58,114 @@ export default function NewMemberPage() {
     });
   };
 
+  const formatPhoneNumber = (input: string): string => {
+    // Remove all non-digit characters
+    const digits = input.replace(/\D/g, '');
+    
+    // Handle empty input
+    if (digits.length === 0) return '';
+    
+    // Limit to maximum 12 digits (254 + 9 digits for Kenyan number)
+    const limitedDigits = digits.slice(0, 12);
+    
+    // If input starts with 254, add + prefix
+    if (limitedDigits.startsWith('254')) {
+      return `+${limitedDigits}`;
+    }
+    
+    // If input starts with 0 and has 9+ digits, convert to +254 format
+    if (limitedDigits.startsWith('0') && limitedDigits.length >= 10) {
+      return `+254${limitedDigits.slice(1, 10)}`;
+    }
+    
+    // If digits are 9+ and don't start with 0, add +254 prefix
+    if (limitedDigits.length >= 9 && !limitedDigits.startsWith('0')) {
+      return `+254${limitedDigits.slice(0, 9)}`;
+    }
+    
+    // For shorter inputs, just add +254 prefix if it doesn't already have it
+    if (limitedDigits.length > 0 && !input.includes('+254')) {
+      return `+254${limitedDigits}`;
+    }
+    
+    // Return input as is if no formatting needed
+    return input;
+  };
+
   const validateForm = () => {
     const nextErrors: Record<string, string> = {};
 
-    if (!formData.firstName.trim()) nextErrors.firstName = "First name is required";
-    if (!formData.lastName.trim()) nextErrors.lastName = "Last name is required";
-    if (!formData.idNumber.trim()) nextErrors.idNumber = "ID number is required";
-    if (!formData.gender) nextErrors.gender = "Please select a gender";
-    if (!formData.email.trim()) {
-      nextErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      nextErrors.email = "Enter a valid email address";
+    // First Name validation - Kenyan names typically have 2-20 characters
+    if (!formData.firstName.trim()) {
+      nextErrors.firstName = "First name is required";
+    } else if (!/^[A-Za-z\s'-]{2,20}$/.test(formData.firstName.trim())) {
+      nextErrors.firstName = "First name should only contain letters, spaces, hyphens or apostrophes (2-20 characters)";
     }
 
+    // Middle Name validation (optional but if provided, must be valid)
+    if (formData.middleName.trim() && !/^[A-Za-z\s'-]{1,20}$/.test(formData.middleName.trim())) {
+      nextErrors.middleName = "Middle name should only contain letters, spaces, hyphens or apostrophes (1-20 characters)";
+    }
+
+    // Last Name validation - Kenyan names typically have 2-20 characters
+    if (!formData.lastName.trim()) {
+      nextErrors.lastName = "Last name is required";
+    } else if (!/^[A-Za-z\s'-]{2,20}$/.test(formData.lastName.trim())) {
+      nextErrors.lastName = "Last name should only contain letters, spaces, hyphens or apostrophes (2-20 characters)";
+    }
+
+    // Kenyan ID Number validation - 8 digits, no letters, no special characters
+    if (!formData.idNumber.trim()) {
+      nextErrors.idNumber = "ID number is required";
+    } else if (!/^\d{8}$/.test(formData.idNumber.trim())) {
+      nextErrors.idNumber = "Kenyan ID number must be exactly 8 digits";
+    } else if (/^(\d)\1{7}$/.test(formData.idNumber.trim())) {
+      nextErrors.idNumber = "ID number cannot have all same digits";
+    }
+
+    // Date of Birth validation - must be at least 18 years old and not older than 100 years
+    if (!formData.dateOfBirth) {
+      nextErrors.dateOfBirth = "Date of birth is required";
+    } else {
+      const birthDate = new Date(formData.dateOfBirth);
+      const today = new Date();
+      const age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      const dayDiff = today.getDate() - birthDate.getDate();
+      const actualAge = monthDiff < 0 || (monthDiff === 0 && dayDiff < 0) ? age - 1 : age;
+
+      if (birthDate > today) {
+        nextErrors.dateOfBirth = "Date of birth cannot be in the future";
+      } else if (actualAge < 18) {
+        nextErrors.dateOfBirth = "Member must be at least 18 years old to register";
+      } else if (actualAge > 100) {
+        nextErrors.dateOfBirth = "Please enter a valid date of birth (age cannot exceed 100 years)";
+      }
+    }
+
+    // Gender validation
+    if (!formData.gender) {
+      nextErrors.gender = "Please select a gender";
+    }
+
+    // Email validation - optional but if provided, must be valid
+    if (formData.email.trim()) {
+      if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(formData.email.trim())) {
+        nextErrors.email = "Please enter a valid email address (e.g., user@domain.com)";
+      } else if (formData.email.length > 254) {
+        nextErrors.email = "Email address is too long (maximum 254 characters)";
+      }
+    }
+
+    // Kenyan Phone Number validation - works with +254 format
     if (!formData.phone.trim()) {
       nextErrors.phone = "Phone number is required";
-    } else if (!/^\+?[0-9\s-]{9,15}$/.test(formData.phone)) {
-      nextErrors.phone = "Enter a valid phone number";
+    } else {
+      const cleanPhone = formData.phone.replace(/\D/g, '');
+      if (!/^254\d{9}$/.test(cleanPhone)) {
+        nextErrors.phone = "Please enter a valid Kenyan phone number (e.g., 712345678 or 0712345678)";
+      }
     }
-
-    if (!formData.dateOfBirth) nextErrors.dateOfBirth = "Date of birth is required";
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -89,7 +184,7 @@ export default function NewMemberPage() {
         last_name: formData.lastName,
         national_id: formData.idNumber,
         gender: formData.gender,
-        phone_number: formData.phone,
+        phone_number: formData.phone, // Already in correct format
         email: formData.email,
       };
 
@@ -211,7 +306,14 @@ export default function NewMemberPage() {
                     placeholder="K"
                     autoComplete="additional-name"
                     className="h-11"
+                    aria-invalid={Boolean(errors.middleName)}
+                    aria-describedby={errors.middleName ? "middleName-error" : undefined}
                   />
+                  {errors.middleName && (
+                    <p id="middleName-error" className="text-sm text-red-500">
+                      {errors.middleName}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="lastName" className="text-sm font-medium">
@@ -325,14 +427,13 @@ export default function NewMemberPage() {
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    Email Address *
+                    Email Address
                   </Label>
                   <Input
                     id="email"
                     type="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
-                    required
                     placeholder="john.doe@example.com"
                     autoComplete="email"
                     className="h-11"
@@ -355,7 +456,8 @@ export default function NewMemberPage() {
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => handleInputChange("phone", e.target.value)}
-                    placeholder="+254 712 345 678"
+                    placeholder="+254712345678"
+                    maxLength={13}
                     required
                     autoComplete="tel"
                     className="h-11"

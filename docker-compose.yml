@@ -8,4 +8,5 @@ services:
     environment:
       - NEXT_PUBLIC_API_URL=https://saccoapis.checkky.com
       - NEXT_ACCESS_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIxMTkxMjI0NzksInN1YiI6IjQwNmRlZDExLTgyOTEtNDU2YS05OGZhLTg4NGQ0YWZlOTg3NyJ9.BzS7iL3UGOdP6d2xCIleC6JETfreVCcUt-Lz49X24s4
+    
     restart: unless-stopped

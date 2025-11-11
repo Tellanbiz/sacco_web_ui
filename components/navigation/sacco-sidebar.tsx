@@ -88,7 +88,7 @@ export function SaccoSidebar({ className, user }: SaccoSidebarProps) {
 
           <div>
             <h1 className="font-bold text-gray-900 text-base tracking-tight">
-              Sacco Manager
+              GoboPesa
             </h1>
             <p className="text-xs text-gray-500 font-medium">Financial Hub</p>
           </div>

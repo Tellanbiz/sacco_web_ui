@@ -96,7 +96,7 @@ export default function LoginPage() {
               <Building2 className="h-10 w-10 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-white">SACCO Manager</h1>
+              <h1 className="text-3xl font-bold text-white">GoboPesa</h1>
               <p className="text-blue-100 text-sm">
                 Financial Management System
               </p>
@@ -149,7 +149,7 @@ export default function LoginPage() {
                 <Building2 className="h-10 w-10 text-white" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900">SACCO Manager</h1>
+            <h1 className="text-3xl font-bold text-gray-900">GoboPesa</h1>
             <p className="text-gray-600 mt-2">Financial Management System</p>
           </div>
 
