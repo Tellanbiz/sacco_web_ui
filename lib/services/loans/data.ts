@@ -27,6 +27,9 @@ export interface LoanType {
     max_term_months: number;
     created_at: string;
     interest_cycle: "monthly" | "yearly";
+    penalty_interest_rate: number;
+    grace_period_days: number;
+    penalty_compounding_frequency: string;
 }
 
 export interface CreateLoanType {
@@ -36,6 +39,9 @@ export interface CreateLoanType {
     default_interest_rate: number;
     max_term_months: number;
     interest_cycle: "monthly" | "yearly";
+    penalty_interest_rate: number;
+    grace_period_days: number;
+    penalty_compounding_frequency: string;
 }
 
 export interface LoanApplication {

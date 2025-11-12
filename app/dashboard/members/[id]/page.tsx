@@ -10,6 +10,7 @@ import { MemberAccountsTable } from "@/components/features/members/member-accoun
 import TabNavigation, { TabItem } from "@/components/features/shared/tab-navigation";
 import { LoanApplicationsTable } from "@/components/features/shared/loan-applications-table";
 import { TransactionsTable } from "@/components/features/shared/transactions-table";
+import MemberUpdateForm from "@/components/features/members/member-update-form";
 import {
   getMemberAccountsAction,
   getMemberTransactionsAction,
@@ -35,6 +36,10 @@ const memberTabs: TabItem[] = [
     id: "transactions",
     label: "Transactions",
   },
+  {
+    id: "update",
+    label: "Update Member",
+  },
 ];
 
 export default function MemberDetailPage() {
@@ -50,33 +55,33 @@ export default function MemberDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("accounts");
 
+  const fetchMemberData = async () => {
+    try {
+      setLoading(true);
+
+      // Fetch member details
+      const members = await getMembersAction();
+      const foundMember = members.find((m) => m.id === memberId);
+      setMember(foundMember || null);
+
+      // Fetch all data in parallel
+      const [accountsData, transactionsData, loansData] = await Promise.all([
+        getMemberAccountsAction(memberId),
+        getMemberTransactionsAction(memberId),
+        getLoanApplicationsAction(memberId),
+      ]);
+
+      setAccounts(accountsData);
+      setTransactions(transactionsData);
+      setLoanApplications(loansData);
+    } catch (error) {
+      console.error("Failed to fetch member data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchMemberData = async () => {
-      try {
-        setLoading(true);
-
-        // Fetch member details
-        const members = await getMembersAction();
-        const foundMember = members.find((m) => m.id === memberId);
-        setMember(foundMember || null);
-
-        // Fetch all data in parallel
-        const [accountsData, transactionsData, loansData] = await Promise.all([
-          getMemberAccountsAction(memberId),
-          getMemberTransactionsAction(memberId),
-          getLoanApplicationsAction(memberId),
-        ]);
-
-        setAccounts(accountsData);
-        setTransactions(transactionsData);
-        setLoanApplications(loansData);
-      } catch (error) {
-        console.error("Failed to fetch member data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (memberId) {
       fetchMemberData();
     }
@@ -157,6 +162,10 @@ export default function MemberDetailPage() {
                     showAccount={true}
                   />
                 </div>
+              )}
+
+              {activeTab === "update" && (
+                <MemberUpdateForm member={member} onUpdate={fetchMemberData} />
               )}
             </div>
           </div>

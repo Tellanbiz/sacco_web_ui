@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Trash2, Banknote, Calendar } from "lucide-react";
+import { Edit, Trash2, Banknote, Calendar, AlertCircle } from "lucide-react";
 import {
   DataTable,
   type Column,
@@ -92,6 +92,40 @@ export function LoanTypesTable({
             {loanType.max_term_months === 1 ? "month" : "months"}
           </span>
         </div>
+      ),
+    },
+    {
+      key: "penalty_interest_rate",
+      header: "Penalty Rate",
+      width: "130px",
+      render: (loanType: LoanType) => (
+        <div className="flex items-center gap-1">
+          <AlertCircle className="h-3 w-3 text-orange-500" />
+          <span className="text-sm font-medium">
+            {loanType.penalty_interest_rate}%
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: "grace_period_days",
+      header: "Grace Period",
+      width: "120px",
+      render: (loanType: LoanType) => (
+        <span className="text-sm">
+          {loanType.grace_period_days}{" "}
+          {loanType.grace_period_days === 1 ? "day" : "days"}
+        </span>
+      ),
+    },
+    {
+      key: "penalty_compounding_frequency",
+      header: "Compounding",
+      width: "110px",
+      render: (loanType: LoanType) => (
+        <Badge variant="outline" className="text-xs capitalize">
+          {loanType.penalty_compounding_frequency}
+        </Badge>
       ),
     },
     {

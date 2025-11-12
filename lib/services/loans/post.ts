@@ -15,7 +15,7 @@ export async function createLoan(loan: CreateLoan): Promise<boolean> {
 
 export async function submitLoanType(params: CreateLoanType): Promise<boolean> {
     const isUpdate = params.id !== 0;
-    const endpoint = isUpdate ? `/loans/types/${params.id}` : `/loans/types`;
+    const endpoint = isUpdate ? `/loans/types` : `/loans/types`;
 
     const res = await clientV1.post(endpoint, params, {
         headers: {

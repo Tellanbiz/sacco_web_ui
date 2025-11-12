@@ -14,3 +14,16 @@ export async function createMember(member: CreateMemberParams): Promise<boolean>
     );
     return res.status == 200;
 }
+
+
+export async function updateMember(memberID: number,member: CreateMemberParams): Promise<boolean> {
+    const res = await clientV1.put(`/members/${memberID}`, member,
+        {
+            headers: {
+                Authorization: `Bearer ${await getAccessToken()}`,
+            },
+        }
+
+    );
+    return res.status == 200;
+}
