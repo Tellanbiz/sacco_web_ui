@@ -101,14 +101,20 @@ export function SaccoSidebar({ className, user }: SaccoSidebarProps) {
           <nav className="px-3 space-y-1">
             {filteredItems.map((item) => {
               const Icon = item.icon;
-              const isActive = item.href ? (pathname === item.href || pathname.startsWith(item.href + '/')) : false;
-              const isExpanded = expandedItems.includes(item.title);
               const hasSubItems = item.subItems && item.subItems.length > 0;
               const hasActiveSubItem = item.subItems?.some(
                 (sub) => pathname === sub.href || pathname.startsWith(sub.href + '/')
               );
-              // Parent item is considered active if it has an active sub-item
+              
+              // Main item is active if:
+              // - It has an exact href match AND no active sub-items (to avoid conflicts)
+              // - OR it's a parent item with active sub-items
+              const isActive = item.href 
+                ? (pathname === item.href) && !hasActiveSubItem
+                : false;
               const isParentActive = hasActiveSubItem;
+              
+              const isExpanded = expandedItems.includes(item.title);
 
               return (
                 <div key={item.title} className="mb-1 space-y-2">
@@ -160,7 +166,7 @@ export function SaccoSidebar({ className, user }: SaccoSidebarProps) {
                     >
                       <Icon
                         className={cn(
-                          "h-12 w-12 mr-1 transition-all",
+                          "h-6 w-6 mr-1 transition-all",
                           isParentActive
                             ? "text-blue-600"
                             : "text-gray-500 group-hover:text-gray-700"
@@ -187,7 +193,7 @@ export function SaccoSidebar({ className, user }: SaccoSidebarProps) {
                             className={cn(
                               "w-full justify-start h-9 pl-3 pr-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium text-sm rounded-lg transition-all group",
                               (pathname === subItem.href || pathname.startsWith(subItem.href + '/')) &&
-                                "text-blue-600 bg-blue-50 hover:text-blue-700"
+                                "text-blue-600 hover:text-blue-700"
                             )}
                           >
                             <span className="ml-1 text-left flex items-center">

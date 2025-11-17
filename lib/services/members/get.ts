@@ -6,16 +6,15 @@ import { Account } from "../accounting/data";
 import { Transaction } from "../transactions/models";
 import { LoanApplication } from "../loans/data";
 
-export async function getMembers(params: MemberGetParams): Promise<Member[]> {
-    const res = await clientV1.get(`/members`, {
+export async function getMembers(params: MemberGetParams): Promise<Member[]> {    
+    const res = await clientV1.get<Member[]>(`/members`, {
         headers: {
             Authorization: `Bearer ${await getAccessToken()}`,
         },
         params: params,
     });
-    return res.data as Member[];
+    return res.data;
 }
-
 
 
 export async function getMemberTransactions(memberID: number): Promise<Transaction[]> {

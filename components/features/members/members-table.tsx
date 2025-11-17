@@ -2,15 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Search } from "lucide-react";
 import {
   DataTable,
   type Column,
   type FilterOption,
 } from "@/components/data-table";
 import { useRouter } from "next/navigation";
-import { getMembersAction } from "@/lib/services/members/actions";
+import { getMembers } from "@/lib/services/members/get";
 import { Member } from "@/lib/services/members/data";
 import { toast } from "@/hooks/use-toast";
 
@@ -50,11 +52,42 @@ export function MembersTable({
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [visibleNationalIds, setVisibleNationalIds] = useState<Set<number>>(new Set());
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterType, setFilterType] = useState("name");
 
   useEffect(() => {
     const fetchMembers = async () => {
+      setLoading(true);
       try {
-        const data = await getMembersAction();
+        if (!searchTerm) {
+          const data = await getMembers({});
+          setMembers(data);
+          return;
+        }
+
+        // Search based on selected filter type
+        let params: any = {};
+        switch (filterType) {
+          case "name":
+            params = { full_name: searchTerm };
+            break;
+          case "email":
+            params = { email: searchTerm };
+            break;
+          case "phone":
+            params = { phone_number: searchTerm };
+            break;
+          case "national_id":
+            params = { national_id: searchTerm };
+            break;
+          case "account_id":
+            params = { account_id: searchTerm };
+            break;
+          default:
+            params = { full_name: searchTerm };
+        }
+
+        const data = await getMembers(params);
         setMembers(data);
       } catch (error) {
         console.error("Failed to fetch members:", error);
@@ -63,12 +96,14 @@ export function MembersTable({
           description: "Failed to load members",
           variant: "destructive",
         });
+        setMembers([]);
       } finally {
         setLoading(false);
       }
     };
+
     fetchMembers();
-  }, []);
+  }, [searchTerm, filterType]);
 
   const toggleNationalIdVisibility = (memberId: number) => {
     setVisibleNationalIds(prev => {
@@ -176,15 +211,42 @@ export function MembersTable({
   };
 
   return (
-    <DataTable
-      data={members}
-      columns={columns}
-      searchFields={["id", "full_name"]}
-      searchPlaceholder="Search by member ID or name..."
-      filters={filters}
-      emptyMessage="No members found matching your criteria."
-      onRowClick={handleRowClick}
-      loading={loading}
-    />
+    <>
+      {/* Search Controls */}
+      <div className="mb-4 flex flex-col sm:flex-row gap-4">
+        <div className="relative ">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder={`Search by ${filterType.replace('_', ' ')}...`}
+            value={searchTerm}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
+            className="pl-10 w-[300px]"
+          />
+        </div>
+
+        <Select value={filterType} onValueChange={setFilterType}>
+          <SelectTrigger className="w-full sm:w-[180px]">
+            <SelectValue placeholder="Select search field" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name">Name</SelectItem>
+            <SelectItem value="email">Email</SelectItem>
+            <SelectItem value="phone">Phone Number</SelectItem>
+            <SelectItem value="national_id">National ID</SelectItem>
+            <SelectItem value="account_id">Account ID</SelectItem>
+          </SelectContent>
+        </Select>
+        
+      </div>
+
+      <DataTable
+        data={members}
+        columns={columns}
+        filters={filters}
+        emptyMessage="No members found matching yours criteria."
+        onRowClick={handleRowClick}
+        loading={loading}
+      />
+    </>
   );
 }

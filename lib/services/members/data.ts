@@ -26,6 +26,7 @@ export interface MemberGetParams {
     phone_number?: string;
     email?: string;
     full_name?: string;
+    account_id?: string;
 }
 
 export interface MemberReport {
